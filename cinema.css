@@ -1,86 +1,231 @@
-/* The cover stays in place until the first model is ready. */
+/* 3D Showcase stages, tactical arena HUD & cursor reticle */
 .hero{overflow:hidden;background:#060607}
 .hero::before,.hero::after{content:'';position:absolute;inset:0;pointer-events:none}
-.hero::before{background:radial-gradient(ellipse at 50% 46%,transparent 42%,#060607ad 100%);z-index:-1}
-.hero::after{opacity:.04;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 165 165' width='165' height='165' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h165v165H0z'/%3E%3C/svg%3E")}
-.art{transition:opacity .85s}
-#showcase{position:absolute;inset:0;z-index:-1;pointer-events:none;visibility:hidden;background:radial-gradient(ellipse 42% 60% at 76% 45%,#580f1f88,transparent)}
-#showcase::before{content:'';position:absolute;width:min(34vw,58vh);aspect-ratio:1;border-radius:100%;top:48%;left:76%;translate:-50% -50%;background:radial-gradient(ellipse at 50% 70%,#430515,#b10e29 74%,#f94155);box-shadow:0 0 90px #cf142f45,inset 0 0 0 1px #ff5a6c66}
-#mask{position:absolute;left:54%;width:44%;height:77%;top:10%;filter:drop-shadow(0 28px 20px #0009)}
-#mist{position:absolute;width:72%;right:0;bottom:0;opacity:.38;mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent,black 45%)}
+.hero::before{background:radial-gradient(ellipse at 52% 46%,transparent 42%,rgba(6,6,7,.72) 100%);z-index:-1}
+.hero::after{
+  opacity:.038;
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 165 165' width='165' height='165' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h165v165H0z'/%3E%3C/svg%3E");
+}
+.art{
+  transition:opacity .75s var(--ease),transform .25s ease-out;
+  transform:scale(1.035) translate3d(var(--hx,0px),var(--hy,0px),0);
+}
+.still .art{transform:none}
+
+#showcase{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  visibility:hidden;
+  background:radial-gradient(ellipse 44% 62% at 75% 46%,rgba(110,14,34,.55),transparent);
+}
+#showcase::before{
+  content:'';
+  position:absolute;
+  width:min(33vw,56vh);
+  aspect-ratio:1;
+  border-radius:50%;
+  top:48%;
+  left:75%;
+  translate:-50% -50%;
+  background:radial-gradient(ellipse at 50% 70%,#380411,#a80c27 72%,#ff3b52);
+  box-shadow:0 0 100px rgba(215,20,48,.32),inset 0 0 0 1px rgba(255,95,112,.42);
+}
+#mask{
+  position:absolute;
+  left:53%;
+  width:45%;
+  height:78%;
+  top:9%;
+  filter:drop-shadow(0 28px 24px rgba(0,0,0,.68));
+}
+#mist{
+  position:absolute;
+  width:72%;
+  right:0;
+  bottom:0;
+  opacity:.36;
+  mix-blend-mode:screen;
+  mask-image:linear-gradient(90deg,transparent,black 45%);
+  -webkit-mask-image:linear-gradient(90deg,transparent,black 45%);
+}
 body:not(.still) .hero:not(.original):has(#mask.loaded) #showcase{visibility:visible}
 body:not(.still) .hero:not(.original):has(#mask.loaded) .art{opacity:0}
-.zxc #showcase{filter:hue-rotate(-84deg)}
-#mode{min-height:44px;border:1px solid #ffffff50;padding:0 18px;font:12px monospace;text-transform:uppercase;letter-spacing:.08em;background:#08080996}
+.zxc #showcase{filter:hue-rotate(-84deg) saturate(1.1)}
+
+#mode{
+  min-height:40px;
+  border:1px solid rgba(255,255,255,.32);
+  border-radius:999px;
+  padding:0 16px;
+  font:600 11px/1 var(--mono);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  background:rgba(10,10,14,.76);
+  color:#f4f3f6;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+#mode:hover{border-color:var(--accent);color:var(--accent)}
+
 [data-model] canvas{display:block;width:100%;height:100%}
-#arena{position:relative;width:100%;height:clamp(176px,16vw,235px);order:-1}
+
+/* Mirage 3D Arena & Tactical Radar HUD */
+#arena{
+  position:relative;
+  width:100%;
+  height:clamp(172px,15.5vw,224px);
+  border:1px solid rgba(255,255,255,.1);
+  background:radial-gradient(ellipse at 50% 50%,rgba(22,20,30,.72),rgba(6,6,9,.86));
+  margin:4px 0 8px;
+  overflow:hidden;
+}
+#radarHud{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  transition:opacity .4s var(--ease);
+}
+body:not(.still) #arena:has(#terrain.loaded) #radarHud{opacity:.22}
 #terrain{position:absolute;inset:0}
-#arena b{position:absolute;translate:-50% -145%;font:600 13px monospace;padding:2px 6px;background:#17151a;color:#ffddbb;border:1px solid;pointer-events:none}
-#arena b[data-point=A]{left:25%;top:50%}
-#arena b[data-point=B]{left:75%;top:50%}
-#terrain[data-site=A]~[data-point=A],#terrain[data-site=B]~[data-point=B]{background:#b70826;color:white;box-shadow:0 0 18px #ff233baa}
-#terrain[data-event=defuse][data-site=A]~[data-point=A],#terrain[data-event=defuse][data-site=B]~[data-point=B]{background:#105280;box-shadow:0 0 18px #167dff}
-.map{padding:18px 30px 24px;justify-content:flex-start;background-size:cover}
-body:not(.still) .map:has(.loaded){background:radial-gradient(ellipse at 50% 25%,#37272b,#0c0b10 65%)}
-.map h2{position:absolute;top:18px;left:20px;z-index:1;font-size:23px}
-.score{font-size:clamp(60px,5vw,82px);margin:0 0 8px;align-self:center}
-#rounds{max-width:none;width:100%}
-.match-actions{width:100%;justify-content:space-between}
-.stats{display:flex;flex-direction:column;justify-content:center;min-width:0}
-.gun{position:relative;height:184px;padding-left:16px}
-.jewel{display:inline-block;vertical-align:middle;position:relative;width:1.28em;height:1.16em;margin-left:.1em;line-height:1;text-align:center}
-.jewel [data-model]{position:absolute;inset:0;filter:drop-shadow(0 0 13px #fa497359)}
+#arena b{
+  position:absolute;
+  translate:-50% -135%;
+  font:700 11.5px/1 var(--mono);
+  letter-spacing:.08em;
+  padding:4px 8px;
+  background:#16151c;
+  color:#ffe3c2;
+  border:1px solid rgba(255,227,194,.45);
+  border-radius:3px;
+  pointer-events:none;
+  transition:background-color .25s,box-shadow .25s,border-color .25s;
+}
+#arena b[data-point="A"]{left:25%;top:52%}
+#arena b[data-point="B"]{left:75%;top:52%}
+#terrain[data-site="A"]~[data-point="A"],#terrain[data-site="B"]~[data-point="B"]{
+  background:#c90d2e;
+  border-color:#ff7a8e;
+  color:#fff;
+  box-shadow:0 0 20px rgba(255,35,59,.7);
+}
+#terrain[data-event="defuse"][data-site="A"]~[data-point="A"],#terrain[data-event="defuse"][data-site="B"]~[data-point="B"]{
+  background:#0d598a;
+  border-color:#7cd4ff;
+  color:#fff;
+  box-shadow:0 0 20px rgba(22,140,255,.75);
+}
+body:not(.still) .map:has(#terrain.loaded){
+  background:radial-gradient(ellipse at 50% 30%,#2d1d24,#0a090e 68%);
+}
+
+/* 3D Heart Jewel */
+.jewel{
+  display:inline-block;
+  vertical-align:middle;
+  position:relative;
+  width:1.24em;
+  height:1.12em;
+  margin-left:.12em;
+  line-height:1;
+  text-align:center;
+}
+.jewel [data-model]{position:absolute;inset:0;filter:drop-shadow(0 0 14px rgba(250,73,115,.4))}
 body:not(.still) .jewel:has(.loaded) b{visibility:hidden}
 .still [data-model]{visibility:hidden}
-#level{height:5px;width:100%;margin-top:18px;background:#ffffff1a;overflow:hidden}
-#level i{display:block;height:100%;background:linear-gradient(90deg,#c77929,#ffe4a1);transition:transform .65s var(--ease);transform:scaleX(0);transform-origin:left}
-.floating-heart{pointer-events:none;position:absolute;top:40%;left:50%;color:#ff709d;font-size:22px;text-shadow:0 0 8px #f35;opacity:0}
-#reticle{display:none}
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .aiming:not(.still) #reticle{display:block;position:fixed;left:-13px;top:-13px;width:26px;height:26px;pointer-events:none;border:1px solid #ff465b96;border-radius:50%;z-index:20;transition:border-color .25s,scale .25s}
- #reticle::before,#reticle::after{content:'';position:absolute;background:var(--accent);inset:50% -4px auto;height:1px}
- #reticle::after{rotate:90deg}
- #reticle.hot{border-color:white}
- #reticle.hot::after,#reticle.hot::before{opacity:0}
- body:not(.still) :where(.btn,#mode,#tracks button,#answers button):hover{box-shadow:0 6px 26px #ff30482b,inset 0 0 0 1px var(--accent);scale:1.025}
- body:not(.still) .inline:hover{text-shadow:0 0 16px #fc375780}
- body:not(.still) h1:hover{text-shadow:3px 0 #f35,-2px 0 #4eddfc}
+
+/* Adrenaline Rush Level Bar */
+#level{height:5px;width:100%;margin-top:14px;background:rgba(140,140,160,.2);border-radius:3px;overflow:hidden}
+#level i{
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg,#d97706,#fde68a);
+  transition:transform .55s var(--ease);
+  transform:scaleX(0);
+  transform-origin:left;
 }
-@media(max-width:980px){
- #mask{height:66%;top:15%}
- .gun strong{font-size:21px}
- .map{padding:16px}
+
+.floating-heart{
+  pointer-events:none;
+  position:absolute;
+  top:42%;
+  left:50%;
+  color:#ff709d;
+  font-size:22px;
+  text-shadow:0 0 10px #ff3355;
+  opacity:0;
+  z-index:4;
 }
+
+/* Custom Reticle — strictly desktop fine-pointer only, NEVER stuck on mobile/touch */
+#reticle{display:none!important}
+@media(min-width:761px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .aiming:not(.still) #reticle{
+    display:block!important;
+    position:fixed;
+    left:-14px;
+    top:-14px;
+    width:28px;
+    height:28px;
+    pointer-events:none;
+    border:1px solid var(--accent);
+    box-shadow:0 0 12px var(--accent-soft);
+    border-radius:50%;
+    z-index:80;
+    transition:border-color .22s,transform .06s linear,opacity .2s;
+  }
+  #reticle::before,#reticle::after{
+    content:'';
+    position:absolute;
+    background:var(--accent);
+    inset:50% -4px auto;
+    height:1px;
+  }
+  #reticle::after{rotate:90deg}
+  #reticle.hot{
+    border-color:var(--text);
+    background:var(--accent-soft);
+  }
+  #reticle.hot::after,#reticle.hot::before{opacity:0}
+  body:not(.still) :where(.btn,#mode,#tracks button,#answers button):hover{
+    box-shadow:0 8px 28px var(--accent-soft),inset 0 0 0 1px var(--accent);
+  }
+  body:not(.still) .inline:hover{text-shadow:0 0 16px var(--accent-glow)}
+  body:not(.still) h1:hover{text-shadow:3px 0 var(--accent),-2px 0 #4eddfc}
+}
+
 @media(max-width:760px){
- #showcase{background:radial-gradient(ellipse 75% 37% at 50% 32%,#61081e95,transparent)}
- #mask{width:100%;left:0;top:7%;height:44%}
- #showcase::before{left:50%;top:29%;width:min(69vw,35svh)}
- .base a:last-child{display:none}
- #arena{height:clamp(166px,52vw,260px)}
- #mode{padding:0 12px;font-size:11px}
- .gun{height:134px}
+  .hero:has(#mask.loaded):not(.original){
+    flex-direction:column;
+    align-items:center;
+    padding-top:64px;
+  }
+  .hero:has(#mask.loaded):not(.original)>.wrap:not(.base){margin-top:auto}
+  .hero:has(#mask.loaded):not(.original) #showcase{
+    position:relative;
+    inset:auto;
+    width:100%;
+    flex:1 0 240px;
+    background:radial-gradient(ellipse at center,rgba(96,14,34,.5),transparent 72%);
+    container-type:size;
+  }
+  .hero:has(#mask.loaded):not(.original) #mask{width:100%;left:0;top:0;height:96%}
+  .hero:has(#mask.loaded):not(.original) #showcase::before{left:50%;top:48%;width:min(62vw,72cqh)}
+  .scroll-cue{display:none!important}
+  #arena{height:clamp(164px,48vw,230px)}
+  #mode{padding:0 12px;font-size:10.5px;min-height:36px}
+  .gun{height:146px;padding:14px 16px}
+  .hero::after{display:none}
 }
-@media(max-width:380px){
- #mask{top:8%;height:39%}
- #showcase::before{top:27%}
-}
-@media(max-width:760px){
- .hero{flex-direction:column;align-items:center;padding-top:64px}
- .hero>.wrap:not(.base){margin-top:auto}
- #showcase{position:relative;inset:auto;width:100%;flex:1 0 270px;background:radial-gradient(ellipse at center,#560e2177,transparent 71%);container-type:size}
- #mask{top:0;height:97%}
- #showcase::before{top:48%;width:min(65vw,74cqh)}
-}
-@media(min-width:761px) and (max-width:980px){
- .map h2{font-size:18px;top:10px}
- #arena{margin-top:12px}
-}
+
 #mask.loaded{animation:maskIn .75s var(--ease)}
-@keyframes maskIn{from{opacity:0;transform:scale(.92)}}
+@keyframes maskIn{from{opacity:0;transform:scale(.93)}}
 @media(prefers-reduced-motion:reduce){#mask.loaded{animation:none}}
-.still #terrain~b{top:50%!important}
-.still [data-point=A]{left:25%!important}
-.still [data-point=B]{left:75%!important}
+.still #terrain~b{top:52%!important}
+.still [data-point="A"]{left:25%!important}
+.still [data-point="B"]{left:75%!important}
 #can img:not([src]){visibility:hidden}
-@media(max-width:760px){.hero::after{display:none}}
 #kiss:not(.ready) canvas{display:block}
