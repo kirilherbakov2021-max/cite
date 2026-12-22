@@ -104,62 +104,284 @@ function orbit() {
 }
 $('#emblem img').decode().then(orbit).catch(() => {});
 
-// Inverse cylindrical projection for Adrenaline Rush cooler can.
-function cylinder() {
-  const button = $('#can'), image = $('#can img'), canvas = $('#can canvas');
-  const g = canvas.getContext('2d');
-  const texture = document.createElement('canvas');
-  texture.width = 1024; texture.height = 500;
-  const tex = texture.getContext('2d');
-  const half = 96, cx = 154;
-  for (let i = 0; i < 1024; i++) {
-    const a = (i / 1024 - 0.5) * Math.PI * 2;
-    const u = Math.abs(a) < Math.PI / 2 ? Math.sin(a) : Math.sign(a) * (0.92 - 0.08 * Math.cos(a));
-    tex.drawImage(image, cx + half * u, 36, 1, 421, i, 0, 1, 421);
+// The photo supplies the silhouette, both metal lips and the dispenser.
+// Only the printed wall rotates. Keep all source coordinates in its 313 × 740 grid.
+function canRenderer(image, canvas) {
+  const g = canvas.getContext('2d',{willReadFrequently:true});
+  const left = 55, right = 247, top = 29, bottom = 455;
+  const width = right - left, height = bottom - top;
+  const radius = width/2, period = 1208, tau = Math.PI*2;
+  const sheet = document.createElement('canvas');
+  sheet.width = period;
+  sheet.height = height;
+  const ink = sheet.getContext('2d', {willReadFrequently:true});
+
+  // Replace the broken alpha strip below the lip with the top of the cooler.
+  // Leave the background outside the pedestal transparent in both themes.
+  g.clearRect(0,0,canvas.width,canvas.height);
+  g.drawImage(image, 0,520,313,220, 0,520,313,220);
+  const ledge = g.createLinearGradient(10,0,301,0);
+  for (const [pos,c] of [[0,'#e1e0e3'],[.18,'#f5f4f4'],[.53,'#dcdbe0'],[.94,'#faf9f9'],[1,'#c7c6ca']]) {
+    ledge.addColorStop(pos,c);
   }
-  tex.fillStyle = '#212020';
-  tex.fillRect(0, 0, 226, 421);
-  tex.fillRect(798, 0, 226, 421);
-  for (const x of [0, 1024]) {
-    tex.textAlign = 'center'; tex.fillStyle = '#ddc386'; tex.font = 'italic 86px Anton';
-    for (const y of [106, 279]) tex.fillRect(x - 93, y, 186, 3);
-    tex.fillText('993', x, 221);
-    tex.font = '20px monospace'; tex.fillText('CELESTYAL', x, 255);
+  g.fillStyle = ledge;
+  g.fillRect(11,510,290,11);
+  g.fillRect(298,520,2,6);
+  g.beginPath();
+  g.ellipse(156,510,145,16,0,0,tau);
+  g.fill();
+  g.fillStyle = '#aaa9b0';
+  g.beginPath();
+  g.ellipse(151,505,98,9,0,0,tau);
+  g.fill();
+  g.fillStyle = '#595960';
+  g.beginPath();
+  g.ellipse(151,503,86,8,0,0,tau);
+  g.fill();
+  g.drawImage(image,0,0,313,493,0,0,313,493);
+  g.drawImage(image,74,493,153,5,74,493,153,5);
+  const rim = g.createLinearGradient(0,498,0,507);
+  rim.addColorStop(0,'#66666a');
+  rim.addColorStop(.33,'#f9f8f6');
+  rim.addColorStop(.61,'#bebdc1');
+  rim.addColorStop(1,'#3b3a40');
+  g.fillStyle = rim;
+  g.beginPath();
+  g.moveTo(74,497);
+  g.quadraticCurveTo(150,501,228,497);
+  g.lineTo(228,504);
+  g.quadraticCurveTo(150,512,74,504);
+  g.closePath();
+  g.fill();
+
+  // Put the wrap seam under the original front label. The reverse side is
+  // a single continuous print, including the space either side of the badge.
+  ink.fillStyle = '#121215';
+  ink.fillRect(0,0,period,height);
+  ink.save();
+  ink.scale(2,1);
+  const mid = period/4;
+  ink.translate(mid,0);
+  ink.strokeStyle = '#3a393a';
+  ink.lineWidth = 1.1;
+  ink.beginPath();
+  for (let y=-170; y<height+160; y+=9) {
+    for (const side of [-1,1]) {
+      ink.moveTo(side*167,y);
+      ink.lineTo(side*77,y+96);
+    }
   }
-  const shade = g.createLinearGradient(cx - half, 0, cx + half, 0);
-  for (const [x, color] of [[0, '#0009'], [0.11, '#ffffff25'], [0.27, '#fff0'], [0.67, '#0001'], [0.9, '#000b'], [1, '#fff3']]) shade.addColorStop(x, color);
-  const strips = Array.from({length: half * 2}, (_, i) => Math.asin((i + 0.5 - half) / half) / (2 * Math.PI) + 0.5);
-  button.classList.add('ready');
+  ink.stroke();
+  const gold = ink.createLinearGradient(-84,0,84,0);
+  for (const [pos,c] of [[0,'#977143'],[.28,'#fff0bd'],[.68,'#e2bc73'],[1,'#9b7946']]) {
+    gold.addColorStop(pos,c);
+  }
+  ink.fillStyle = gold;
+  ink.textAlign = 'center';
+  ink.font = '96px Anton, sans-serif';
+  ink.fillText('993',0,238,140);
+  ink.font = 'bold 16px monospace';
+  ink.fillText('CELESTYAL',0,268,128);
+  for (const y of [125,293]) ink.fillRect(-65,y,130,2);
+  ink.restore();
+
+  // Lay the photograph over the opaque reverse print. A low percentile
+  // estimates glare without taking the white lettering or gold logo with it.
+  let source;
+  try {
+    source = g.getImageData(left,top,width,height).data;
+  } catch {
+    // When pixel reads are disabled the repaired static cooler is still usable.
+    return null;
+  }
+  for (let x=0; x<width; x++) {
+    const values = new Uint8Array(64);
+    for (let i=0;i<64;i++) values[i] = source[((6*i+22)*width+x)*4+1];
+    const spec = Math.max(0,values.sort()[10]-14);
+    for (let y=0;y<height;y++) {
+      const o = 4*(y*width+x);
+      for (let k=0;k<3;k++) source[o+k] = Math.max(6,source[o+k]-spec);
+    }
+  }
+  const upper = curve => 45-top-15*curve;
+  const lower = curve => 448.5-top+6*curve;
+  const texture = ink.getImageData(0,0,period,height).data;
+  for (let i=-period/4; i<period/4; i++) {
+    const theta = (i+.5)*tau/period, curve = Math.cos(theta);
+    const x = Math.max(1,Math.min(width-2,radius*(1+Math.sin(theta))-.5));
+    const col = Math.floor(x), fraction = x-col;
+    const alpha = 1-ease(Math.abs(theta),1.08,1.52);
+    const start = upper(curve)+1, step = (lower(curve)-1-start)/height;
+    // Unwrap the curved label, feathering the two extreme edges into the print.
+    for (let y=0; y<height; y++) {
+      const a = 4*(Math.floor(start+(y+.5)*step)*width+col);
+      const b = 4*(y*period+(i+period)%period);
+      for (let k=0;k<3;k++) {
+        const channel = source[a+k]*(1-fraction)+source[a+k+4]*fraction;
+        texture[b+k] += alpha*(channel-texture[b+k]);
+      }
+    }
+  }
+
+  // Keep the metal highlight stationary as the print moves underneath it.
+  const shade = ink.createLinearGradient(0,0,width,0);
+  const stops = [[0,'#f6f7ff8c'],[.018,'#0009'],[.07,'#0006'],[.18,'#ffffff0d'],
+    [.25,'#ffffff38'],[.34,'#ffffff18'],[.5,'#ffffff03'],[.71,'#0003'],
+    [.82,'#0008'],[.91,'#ffffff16'],[.96,'#ffffff58'],[.99,'#0006'],[1,'#fff9']];
+  for (const [pos,color] of stops) shade.addColorStop(pos,color);
+  ink.clearRect(0,0,width,1);
+  ink.fillStyle = shade;
+  ink.fillRect(0,0,width,1);
+  const light = ink.getImageData(0,0,width,1).data;
+  const frame = g.getImageData(left,top,width,height);
+  const pixels = frame.data;
+  const base = pixels.slice();
+  // Only horizontal texture coordinates change during the spin. Cache the
+  // row offsets and antialiased silhouette once, including both curved edges.
+  const columns = Array.from({length:width},(_,col) => {
+    const x = (col+.5-radius)/radius, curve = Math.sqrt(1-x*x);
+    const start = upper(curve), end = lower(curve);
+    const first = Math.floor(start), count = Math.ceil(end)-first;
+    const rows = new Uint32Array(count), blend = new Float32Array(count);
+    for (let i=0;i<count;i++) {
+      const t = clamp01((first+i+.5-start)/(end-start));
+      const v = t*(height-1), row = Math.min(height-2,Math.floor(v));
+      rows[i] = row*period*4;
+      blend[i] = v-row;
+    }
+    const a = light[col*4+3]/255;
+    return {angle:Math.asin(x)/tau, offset:(first*width+col)*4, rows, blend, blend,
+      topMix:first+1-start, bottomMix:end-first-count+1, strength:1-a,
+      r:light[col*4]*a, g:light[col*4+1]*a, b:light[col*4+2]*a};
+  });
   let previous = -1;
-  const spin = scene(button, t => {
-    const f = t % 7;
-    const phase = ease(f, 0.15, 2.7);
+  return phase => {
+    phase -= Math.floor(phase);
     if (phase === previous) return;
     previous = phase;
-    g.clearRect(0, 0, 313, 740);
-    g.drawImage(image, 0, 0);
-    if (phase === 0 || phase === 1) return;
-    g.save();
-    g.globalAlpha = Math.min(1, phase * 18, (1 - phase) * 18);
-    strips.forEach((angle, i) => {
-      const x = Math.floor(((angle + 1 - phase) % 1) * 1024);
-      g.drawImage(texture, x, 0, 1, 421, cx - half + i, 36, 1, 421);
-    });
-    g.fillStyle = shade;
-    g.fillRect(cx - half, 36, half * 2, 421);
-    g.restore();
-  }, 30);
-  function turn() { spin(0.15); }
+    for (const c of columns) {
+      const u = c.angle-phase;
+      const x = (u-Math.floor(u))*period-.5;
+      const col = Math.floor(x), f = x-col;
+      const a = (col+period)%period*4, b = (col+1)%period*4;
+      const k0 = (1-f)*c.strength, k1 = f*c.strength;
+      let p = c.offset;
+      for (let i=0;i<c.rows.length;i++,p+=width*4) {
+        const row = c.rows[i], l = row+a, r = row+b;
+        const v = c.blend[i], next = period*4;
+        const w0 = (1-v)*k0, w1 = (1-v)*k1, w2 = v*k0, w3 = v*k1;
+        for (let j=0;j<3;j++) {
+          const color = j===0 ? c.r : j===1 ? c.g : c.b;
+          pixels[p+j] = texture[l+j]*w0 + texture[r+j]*w1
+                      + texture[l+j+next]*w2 + texture[r+j+next]*w3 + color;
+        }
+        if (i===0 || i===c.rows.length-1) {
+          const mix = i===0 ? c.topMix : c.bottomMix;
+          for (let j=p;j<p+3;j++) pixels[j] = base[j]+mix*(pixels[j]-base[j]);
+        }
+      }
+    }
+    g.putImageData(frame,left,top);
+  };
+}
+
+function cylinder() {
+  const button = $('#can');
+  const render = canRenderer($('#can img'),$('#can canvas'));
+  if (!render) {
+    button.classList.add('ready');
+    button.disabled = true;
+    return;
+  }
+  if (!render) {
+    button.classList.add('ready');
+    button.disabled = true;
+    return;
+  }
+  const motion = () => !document.body.classList.contains('still');
+  let visible = false, raf = 0, alarm = 0, last = null;
+  let time = 0, spinning = false, queued = false, back = false;
+  const duration = 2.45;
+  function paint(now) {
+    if (last !== null) time += Math.max(0,Math.min(.08,(now-last)/1000));
+    last = now;
+    if (time > duration - 1e-6) time = duration;
+    // One revolution, with a short readable hold on the reverse side.
+    const phase = time < 1.06 ? .5*ease(time,0,1.06)
+                             : .5+.5*ease(time,1.29,duration);
+    render(phase);
+    if (time < duration) {
+      raf = requestAnimationFrame(paint);
+      return;
+    }
+    raf = 0;
+    spinning = false;
+    last = null;
+    time = 0;
+    if (queued) {
+      queued = false;
+      start();
+    } else schedule(5600);
+  }
+  function schedule(delay) {
+    if (visible && !document.hidden && motion() && !alarm && !raf) {
+      alarm = setTimeout(start,delay);
+    }
+  }
+  function start() {
+    clearTimeout(alarm);
+    alarm = 0;
+    if (!motion() || !visible || document.hidden || raf) return;
+    spinning = true;
+    last = null;
+    raf = requestAnimationFrame(paint);
+  }
+  function sync() {
+    if (!visible || document.hidden || !motion()) {
+      cancelAnimationFrame(raf);
+      clearTimeout(alarm);
+      raf = alarm = 0;
+      last = null;
+      if (!motion() && spinning) {
+        spinning = queued = false;
+        time = 0;
+        render(0);
+      }
+    } else {
+      if (back) { back = false; render(0); }
+      if (spinning) start();
+      else schedule(1150);
+    }
+  }
+  function turn() {
+    if (!motion()) {
+      back = !back;
+      render(back ? .5 : 0);
+    } else if (spinning) queued = true;
+    else start();
+  }
+  render(0);
+  button.classList.add('ready');
   button.onclick = turn;
-  $('#drink').addEventListener('click', turn);
+  $('#drink').addEventListener('click',turn);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(button);
+  document.addEventListener('visibilitychange',sync);
+  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
 }
 const coolerObserver = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return;
   coolerObserver.disconnect();
   const img = $('#can img');
+  img.loading = 'eager';
+  img.loading = 'eager';
   img.src = img.dataset.src;
-  Promise.all([img.decode(), document.fonts.load('86px Anton')]).then(cylinder).catch(() => {});
-}, {rootMargin: '500px'});
+  const font = document.fonts?.load('96px Anton').catch(() => {});
+  Promise.all([img.decode(),font]).then(cylinder).catch(() => {
+    $('#can').classList.add('fallback');
+    $('#can').disabled = true;
+    $('#can').disabled = true;
+  });
+}, {rootMargin:'500px'});
 coolerObserver.observe($('#can'));
 
 // Original pixel characters drawn joint by joint, on a 168 × 142 grid (Angel white hair preserved).

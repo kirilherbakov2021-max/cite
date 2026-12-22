@@ -101,6 +101,17 @@ main>section:not(.hero) { padding:clamp(54px,6.1vw,100px) 0 }
   clip-path:polygon(19px 0,100% 0,100% calc(100% - 19px),calc(100% - 19px) 100%,0 100%,0 19px)
 }
 #emblem,#kiss,.jokes>div { transition:transform .28s var(--ease),border-color .25s }
+/* Keep the control in place when the cooler caption changes. */
+.dose-slot { display:grid }
+.dose-slot p { grid-area:1/1 }
+.dose-slot [aria-hidden] { visibility:hidden }
+#can:not(.fallback) img { visibility:hidden }
+#can:focus-visible { outline:2px solid #edc57d; outline-offset:3px }
+body:not(.still) #can canvas { transition:filter .3s ease }
+#can:focus-visible canvas { filter:drop-shadow(0 0 18px rgba(244,177,65,.35)) }
+@media (hover:none) {
+  #can:hover canvas { filter:drop-shadow(0 12px 14px rgba(0,0,0,.65)) }
+}
 #cs { padding-block:clamp(42px,4vw,70px) }
 #cs .map,#cs .stats { padding:clamp(16px,1.65vw,26px) }
 #cs .stats { display:flex; flex-direction:column; justify-content:space-between }
