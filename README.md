@@ -5,7 +5,7 @@
 ## Запуск
 
 В корне проекта выполните `python3 -m http.server 8765 --bind 127.0.0.1` и откройте http://127.0.0.1:8765/.
-Для публикации перенесите index.html, style.css, motion.css, site.js, motion.js, ethnic.mp3 и папки assets и fonts с сохранением структуры.
+Для публикации перенесите index.html, style.css, motion.css, scenes.css, site.js, motion.js, scenes.js, ethnic.mp3 и папки assets и fonts с сохранением структуры.
 
 ## Содержание
 
@@ -21,9 +21,11 @@
 Содержание и ссылки находятся в index.html, оформление в style.css и motion.css, интерактивные элементы в site.js и motion.js.
 Шрифты Anton и Unbounded хранятся в fonts вместе с лицензиями SIL OFL.
 
-Перед публикацией выполните `node --check site.js && node --check motion.js` и проверьте сайт по чек-листу AGENTS.md.
+Перед публикацией выполните `node --check site.js && node --check motion.js && node --check scenes.js` и проверьте сайт по чек-листу AGENTS.md.
 
 ## Графика и движение
 
 Эмблема assets/993.webp отрендерена в Blender 4.3 с использованием шрифта Anton и карты освещения studio.exr (Greg Zaal, Poly Haven, CC0). Для работы сайта Blender не требуется.
 Движение лепестков и звёзд останавливается вне экрана и в скрытой вкладке. Настройка анимаций внизу страницы сохраняется в браузере. Системное ограничение движения имеет приоритет.
+
+В scenes.js и scenes.css находятся три анимации. Нажатие на обложку повторяет моргание, на персонажей — поцелуй, на кулер — оборот банки. Сцены приостанавливаются вне экрана и учитывают настройку движения.

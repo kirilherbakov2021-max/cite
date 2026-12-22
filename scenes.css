@@ -1,0 +1,20 @@
+.art{overflow:hidden}
+#blink{position:absolute;pointer-events:none}
+#kiss,#can{position:relative;display:block}
+#kiss{width:100%;margin:auto}
+#kiss canvas,#can canvas{display:none;width:100%;height:auto}
+#kiss.ready canvas,#can.ready canvas{display:block}
+#kiss.ready img,#can.ready img{display:none}
+#kiss canvas{max-width:510px;margin:auto;image-rendering:pixelated}
+#kiss small{padding:10px;color:#dab8ff}
+#kiss:hover small{color:white}
+#can{width:31%;max-width:100px;flex-shrink:0;align-self:center}
+#can img{display:block;width:100%;height:auto;max-height:none;transform:none}
+#can canvas{filter:drop-shadow(0 10px 10px #0007)}
+#can:hover canvas{filter:drop-shadow(0 0 14px #f4b14144)}
+#love dialog{max-width:92vw}
+#timer{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #kiss{max-width:320px}
+ #can{max-width:84px}
+}
