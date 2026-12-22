@@ -32,7 +32,7 @@ function sync(){
     host.dispatchEvent(new Event('run'));
     if(!run||mounts.has(host)||!available())continue;
     mounts.set(host,null);
-    world??=import(new URL('./world.js?v=4',import.meta.url).href);
+    world??=import(new URL('./world.js?v=5',import.meta.url).href);
     world.then(({mount})=>{
       if(!moving()){mounts.delete(host);return;}
       mounts.set(host,mount(host));
@@ -88,12 +88,6 @@ function bindAnimations(){
     return;
   }
   sequence=gsap.context(()=>{
-    for(const section of all('main>section:not(.hero)')){
-      const items=section.querySelectorAll('#emblem,.bio,.map,.stats,.reaction,#kiss,#love .split>div,.jokes>div,.links a,#links>div:first-child');
-      ScrollTrigger.create({trigger:section,start:'top 89%',once:true,onEnter:()=>{
-        gsap.fromTo(items,{y:32,scale:.98,opacity:.2},{y:0,scale:1,opacity:1,duration:.72,stagger:.07,ease:'power3.out',clearProps:'opacity,transform'});
-      }});
-    }
     if(fine.matches&&innerWidth>760){
       gsap.to('#showcase',{yPercent:11,opacity:.15,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom 18%',scrub:.4}});
       gsap.to('#wind',{yPercent:-14,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
@@ -136,8 +130,8 @@ one('#terrain').addEventListener('round',()=>{
   if(!moving()||document.hidden)return;
   const marker=one('[data-point="'+one('#terrain').dataset.site+'"]');
   marker.animate([{boxShadow:'0 0 0 0 #ffcf9cdd'},{boxShadow:'0 0 0 48px #ffcf9c00'}],{duration:900});
-  animate(one('#score'),{y:[8,0],opacity:[.62,1],color:['#ff5264','#f6f4f1']},{duration:.38});
-  animate(one('#feed'),{opacity:[.42,1]},{duration:.48});
+  animate(one('#score'),{scale:[1,1.08,1]},{duration:.54});
+
 });
 function glitch(){
   if(moving()&&!document.hidden&&visible.has(mask)){

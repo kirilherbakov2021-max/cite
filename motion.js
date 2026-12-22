@@ -50,9 +50,10 @@ function draw(canvas) {
   const t = elapsed;
   g.clearRect(0,0,w,h);
   if (canvas===wind) {
+    const driftY=document.body.classList.contains("still")?0:scrollY*.036;
     for (const p of petals.slice(0,w<700?18:34)) {
       const x = ((p.x + t*p.speed*.6)%1)*w + Math.sin(t+p.angle)*17 + drift*p.size;
-      const y = ((p.y + t*p.speed)%1)*h;
+      const y = ((p.y + t*p.speed)*h - driftY*p.size + h)%h;
       const a = p.angle + t*(.5+p.speed*8);
       g.save();
       g.globalAlpha = (.18 + .55*Math.abs(Math.cos(a)))*Math.min(1,y/80,(h-y)/90);
@@ -119,6 +120,10 @@ document.addEventListener('visibilitychange',schedule);
 function motion() {
   const enabled = !reduced.matches && storage.get('motion') !== 'off';
   document.body.classList.toggle('still',!enabled);
+  if(!enabled){
+    document.querySelectorAll('.arriving').forEach(el=>el.classList.remove('arriving'));
+    document.querySelectorAll('.click-wave,.floating-heart').forEach(el=>el.remove());
+  }
   $('#motion').disabled=reduced.matches;
   $('#motion').textContent = enabled ? 'Анимации · вкл' : 'Анимации · выкл';
   $('#motion').setAttribute('aria-pressed',String(enabled));
@@ -140,4 +145,93 @@ function pulse(el) {
 }
 for(const [id,target] of [['drink','dose'],['roll','reason'],['answers','task']]) {
   $('#'+id).addEventListener('click',()=>pulse($('#'+target)));
+}
+
+// Observe each item instead of starting the whole column at its upper edge.
+const stillMode=()=>document.body.classList.contains('still');
+const enterTargets=document.querySelectorAll([
+  '#emblem','.bio>*','#cs .wrap>.row:first-child','.map','.stats','#stats','.reaction','#records',
+  '#kiss','#love .split>div>*','#memes h2','.jokes>div','#links>div:first-child','.links a'
+].join(','));
+const counterFrames=new Map();
+function finishCount(el) {
+  cancelAnimationFrame(counterFrames.get(el));
+  el.textContent=el.dataset.count;
+  counterFrames.delete(el);
+}
+function countUp(el, delay) {
+  if(counterFrames.has(el))finishCount(el);
+  const target=Number(el.dataset.count);
+  const begin=performance.now()+delay;
+  function tick(now){
+    const t=Math.max(0,(now-begin)/980);
+    if(!el.isConnected||t>=1||stillMode()||document.hidden)return finishCount(el);
+    const value=String(Math.round(target*(1-(1-t)**3)));
+    if(el.textContent!==value)el.textContent=value;
+    counterFrames.set(el,requestAnimationFrame(tick));
+  }
+  tick(begin);
+}
+const arrivals=new IntersectionObserver(entries=>{
+  const rows=new Map();
+  for(const entry of entries){
+    const el=entry.target;
+    if(!entry.isIntersecting||el.classList.contains('arriving'))continue;
+    if(stillMode()||el.matches(':focus-within'))continue;
+    const group=el.parentNode;
+    const order=rows.get(group)||0;
+    rows.set(group,order+1);
+    const delay=Math.min(4,order)*105;
+    el.style.setProperty('--delay',delay+'ms');
+    el.classList.add('arriving');
+    if(el.matches('.stats'))countUp(el.querySelector('.gun [data-count]'),delay+80);
+    if(el.matches('#stats'))el.querySelectorAll('[data-count]').forEach((counter,i)=>countUp(counter,delay+80+i*60));
+  }
+},{rootMargin:'-48px 0px 0px 0px'});
+// The entrance transform can temporarily push an item just outside the viewport.
+const departures=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(!entry.isIntersecting)entry.target.classList.remove('arriving');
+},{rootMargin:'80px 0px'});
+enterTargets.forEach(el=>{arrivals.observe(el);departures.observe(el);});
+const dividers=new IntersectionObserver(entries=>{
+  for(const e of entries)e.target.classList.toggle('traced',e.isIntersecting);
+});
+sections.forEach(el=>dividers.observe(el));
+
+// Keep text selectable and reserve its final width from the first paint.
+const quote=$('#quote');
+const words=quote.textContent;
+quote.setAttribute('aria-hidden','true');
+const spoken=document.createElement('span');
+spoken.className='spoken';
+spoken.textContent=words;
+quote.before(spoken);
+quote.replaceChildren(...Array.from(words,(letter,i)=>{
+  const char=document.createElement('span');
+  char.textContent=letter;
+  char.style.setProperty('--letter',i);
+  return char;
+}));
+
+document.addEventListener('pointerdown',e=>{
+  if(stillMode()||e.button!==0||e.target.closest('input'))return;
+  const action=e.target.closest('a,button,summary');
+  if(!action&&e.pointerType!=='mouse')return;
+  const ring=document.createElement('i');
+  ring.setAttribute('aria-hidden','true');
+  ring.className='click-wave';
+  ring.style.left=e.clientX+'px';
+  ring.style.top=e.clientY+'px';
+  if(action)ring.classList.add('strong');
+  (e.target.closest('dialog')||document.body).append(ring);
+  ring.onanimationend=ring.onanimationcancel=()=>ring.remove();
+},{passive:true});
+
+for(let i=0;i<6;i++){
+  const petal=document.createElement('i');
+  petal.className='love-spark';
+  petal.setAttribute('aria-hidden','true');
+  petal.textContent=i%2?'♡':'♥';
+  petal.style.setProperty('--n',i);
+  $('#kiss').append(petal);
 }

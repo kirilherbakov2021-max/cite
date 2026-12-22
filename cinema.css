@@ -46,7 +46,7 @@ body:not(.still) .jewel:has(.loaded) b{visibility:hidden}
  #reticle::after{rotate:90deg}
  #reticle.hot{border-color:white}
  #reticle.hot::after,#reticle.hot::before{opacity:0}
- body:not(.still) :is(.btn,#mode,#tracks button,#answers button):hover{box-shadow:0 6px 26px #ff30482b,inset 0 0 0 1px var(--accent);scale:1.025}
+ body:not(.still) :where(.btn,#mode,#tracks button,#answers button):hover{box-shadow:0 6px 26px #ff30482b,inset 0 0 0 1px var(--accent);scale:1.025}
  body:not(.still) .inline:hover{text-shadow:0 0 16px #fc375780}
  body:not(.still) h1:hover{text-shadow:3px 0 #f35,-2px 0 #4eddfc}
 }

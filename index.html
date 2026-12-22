@@ -21,12 +21,12 @@
 <link rel="icon" href="assets/kaneki-faceit.webp">
 <link rel="preload" href="assets/hero.webp" as="image" fetchpriority="high">
 <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="page.css?v=4">
-<script defer src="site.js?v=4"></script>
-<script defer src="motion.js"></script>
+<link rel="stylesheet" href="page.css?v=5">
+<script defer src="site.js?v=5"></script>
+<script defer src="motion.js?v=5"></script>
 <script defer src="scenes.js"></script>
 <script type="module">
-  const start = () => import('./assets/3d/effects.js?v=4');
+  const start = () => import('./assets/3d/effects.js?v=5');
   if ('requestIdleCallback' in window) requestIdleCallback(start, {timeout: 1000});
   else setTimeout(start, 0);
 </script>
@@ -76,10 +76,10 @@
   <div class="wrap">
    <div class="eyebrow">東京喰種 <i></i> 1000 − 7</div>
    <h1>CELESTYAL<span>.</span></h1>
-   <p>Стреляю эффектно, но не попадаю.<br>FACEIT 8. Семь уровней — заслуга тиммейтов.</p>
+   <p><span id="quote">Стреляю эффектно, но не попадаю.</span><br><span class="byline">FACEIT 8. Семь уровней — заслуга тиммейтов.</span></p>
    <div class="actions">
     <a class="btn primary" href="https://t.me/+RVnm4ylC_qlmYWYy"><svg><use href="#i-tg"/></svg>Мой канал</a>
-    <a class="btn" href="#links">Все ссылки <span>↘</span></a>
+    <a class="btn" href="#links">Все ссылки <span class="arrow">↘</span></a>
    </div>
   </div>
   <div class="base wrap row">
@@ -106,18 +106,19 @@
    <div class="match">
     <div class="map">
      <h2>Mirage</h2>
-     <div class="score" id="score" aria-live="polite" aria-atomic="true"></div>
+     <div class="score" id="score" aria-live="polite" aria-atomic="true"><span id="won"></span> : <span id="lost"></span></div>
      <div id="arena" aria-hidden="true">
       <div id="terrain" data-model="mirage-relief"></div>
       <b data-point="A">A</b><b data-point="B">B</b>
      </div>
      <div id="rounds" aria-hidden="true"></div>
      <small>Симуляция матча · <span id="round"></span></small>
+     <div id="roundTime" aria-hidden="true"><i></i></div>
      <div class="match-actions"><button class="inline" id="pauseMatch">Пауза</button>
      <button class="inline" id="reroll">Другой матч ↻</button></div>
     </div>
     <div class="stats">
-     <div class="gun"><strong>FACEIT 8</strong> AK-47<button id="inspect" aria-label="Осмотреть клинок" hidden><span data-model="knife-ak"></span></button></div>
+     <div class="gun"><strong>FACEIT <span data-count="8">8</span></strong> AK-47<button id="inspect" aria-label="Осмотреть клинок" hidden><span data-model="knife-ak"></span></button></div>
      <div id="stats" class="row"></div>
      <div id="feed"></div>
     </div>
@@ -158,11 +159,11 @@
    <button id="copy" class="inline">Скопировать @Mdruk</button>
   </div>
   <div class="links">
-   <a href="https://t.me/+RVnm4ylC_qlmYWYy"><svg><use href="#i-tg"/></svg><div><small>Telegram</small>Мой канал</div>↗</a>
-   <a href="https://t.me/Mdruk"><svg><use href="#i-tg"/></svg><div><small>Telegram</small>@Mdruk</div>↗</a>
-   <a href="https://discord.gg/Vg8W6Egz"><svg><use href="#i-ds"/></svg><div><small>Discord</small>Собираем пати</div>↗</a>
-   <a href="https://www.tiktok.com/@cele._.styal"><svg><use href="#i-tt"/></svg><div><small>TikTok</small>@cele._.styal</div>↗</a>
-   <a href="https://m.vk.ru/trugouldeadinsidezombeulitka"><svg><use href="#i-vk"/></svg><div><small>VK</small>trugouldeadinsidezombeulitka</div>↗</a>
+   <a href="https://t.me/+RVnm4ylC_qlmYWYy"><svg><use href="#i-tg"/></svg><div><small>Telegram</small>Мой канал</div><span class="arrow" aria-hidden="true">↗</span></a>
+   <a href="https://t.me/Mdruk"><svg><use href="#i-tg"/></svg><div><small>Telegram</small>@Mdruk</div><span class="arrow" aria-hidden="true">↗</span></a>
+   <a href="https://discord.gg/Vg8W6Egz"><svg><use href="#i-ds"/></svg><div><small>Discord</small>Собираем пати</div><span class="arrow" aria-hidden="true">↗</span></a>
+   <a href="https://www.tiktok.com/@cele._.styal"><svg><use href="#i-tt"/></svg><div><small>TikTok</small>@cele._.styal</div><span class="arrow" aria-hidden="true">↗</span></a>
+   <a href="https://m.vk.ru/trugouldeadinsidezombeulitka"><svg><use href="#i-vk"/></svg><div><small>VK</small>trugouldeadinsidezombeulitka</div><span class="arrow" aria-hidden="true">↗</span></a>
   </div>
  </section>
 </main>

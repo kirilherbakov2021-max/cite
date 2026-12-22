@@ -136,18 +136,25 @@ if(storage.get('playing')==='1'){
 }
 
 // MR12 simulation. The scoreboard, round strip and events share one history.
-let game, matchVisible = false, roundClock;
+let game, matchVisible = false, roundClock, deadline=0;
+const roundDuration=3800;
+let remaining=roundDuration;
+function counting(value) {
+  return '<span data-count="'+value+'">'+value+'</span>';
+}
 let paused = storage.get('motion') === 'off' || reduced.matches;
 function match() {
   game = {firstSide:!!rand(2),win:0,loss:0,kills:0,deaths:0,heads:0,elo:1531+rand(170),history:[]};
+  remaining=roundDuration;
+  deadline=0;
   const seed = 4+rand(5);
-  for (let i=0;i<seed;i++) nextRound();
+  for (let i=0;i<seed;i++) nextRound(i===seed-1);
   scheduleRound();
 }
 function ended() {
   return Math.max(game.win,game.loss)===13 || game.history.length===24;
 }
-function nextRound() {
+function nextRound(render=true) {
   if (ended()) return;
   const won=rand(2)===1;
   const n=game.history.push(won);
@@ -162,32 +169,63 @@ function nextRound() {
   const event=kills ? 'Celestyal [AK-47] '+enemy+(kills>1?' ×'+kills:'') :
     death ? enemy+' [AWP] Celestyal' : 'Celestyal [FLASH] выход на B';
   const site=rand(2)?'A':'B';
+  if(!render)return;
   const terrain=$('#terrain');
   Object.assign(terrain.dataset,{site,event:attack===won?'blast':'defuse',at:performance.now()});
-  terrain.dispatchEvent(new Event('round'));
+
   const finish=attack===won?'Бомба взорвалась на '+site:'Бомба обезврежена на '+site;
   const outcome=ended() ? game.win===game.loss?'Ничья':won?'Победа':'Поражение' : won?'Раунд взят':'Раунд проигран';
-  $('#score').textContent=game.win+' : '+game.loss;
+  for (const [id,value] of [['#won',game.win],['#lost',game.loss]]) {
+    const digit=$(id);
+    if ((digit.lastElementChild||digit).textContent===String(value)) continue;
+    const before=(digit.lastElementChild||digit).textContent;
+    digit.textContent=value;
+    if(before && !document.body.classList.contains('still') && matchVisible) {
+      const old=document.createElement('span');
+      old.setAttribute('aria-hidden','true');
+      old.className='old-score';
+      old.dataset.previous=before;
+      const current=document.createElement('span');
+      current.className='new-score';
+      current.textContent=value;
+      digit.replaceChildren(old,current);
+      const finish=()=>{ if (digit.contains(old)) digit.textContent=value; };
+      current.onanimationend=current.onanimationcancel=finish;
+    }
+  }
   $('#round').textContent=ended()?outcome:'Раунд '+n;
   $('#rounds').innerHTML=Array.from({length:24},(_,i)=>
     '<i class="'+(i>=n?'':game.history[i]?'win':'loss')+'"></i>').join('');
-  $('#stats').innerHTML='<div><small>K / D</small>'+game.kills+' / '+game.deaths+
-    '</div><div><small>HS</small>'+Math.round(100*game.heads/Math.max(1,game.kills))+
-    '%</div><div><small>ELO</small>'+game.elo+'</div>';
-  $('#feed').innerHTML=event+'<br>'+finish+' · '+outcome;
+  $('#stats').innerHTML='<div><small>K / D</small>'+counting(game.kills)+' / '+counting(game.deaths)+
+    '</div><div><small>HS</small>'+counting(Math.round(100*game.heads/Math.max(1,game.kills)))+
+    '%</div><div><small>ELO</small>'+counting(game.elo)+'</div>';
+  $('#feed').innerHTML='<div>'+event+'</div><div>'+finish+' · '+outcome+'</div>';
+  if(matchVisible)terrain.dispatchEvent(new Event('round'));
 }
 function scheduleRound() {
   clearTimeout(roundClock);
+  if(deadline)remaining=Math.max(0,deadline-performance.now());
+  deadline=0;
+  const bar=$('#roundTime i');
+  const start=ended()?1:1-remaining/roundDuration;
+  bar.getAnimations().forEach(a=>a.cancel());
+  bar.style.transform='scaleX('+start+')';
   $('#pauseMatch').textContent=ended()?'Заново':paused?'Продолжить':'Пауза';
   if (!matchVisible || paused || document.hidden || ended()) return;
+  deadline=performance.now()+remaining;
+  if(!document.body.classList.contains('still')){
+    bar.animate([{transform:'scaleX('+start+')'},{transform:'scaleX(1)'}],{duration:remaining,fill:'forwards'});
+  }
   roundClock=setTimeout(()=>{
+    remaining=roundDuration;
+    deadline=0;
     nextRound();
     if (!document.body.classList.contains('still')) {
       $('#rounds i:nth-child('+game.history.length+')').animate(
         [{transform:'scaleY(2)'},{transform:'skew(-12deg)'}],{duration:480});
     }
     scheduleRound();
-  },3800);
+  },remaining);
 }
 $('#pauseMatch').onclick=()=>{
   if(ended()){paused=false;match();return;}
@@ -202,7 +240,7 @@ new IntersectionObserver(([entry])=>{
 }).observe($('.match'));
 document.addEventListener('visibilitychange',scheduleRound);
 new MutationObserver(()=>{
-  if(document.body.classList.contains('still')){paused=true;scheduleRound();}
+  if(document.body.classList.contains('still')&&!paused){paused=true;scheduleRound();}
 }).observe(document.body,{attributes:true,attributeFilter:['class']});
 
 const test = $('#test');

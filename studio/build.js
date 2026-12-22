@@ -5,6 +5,6 @@ await build({
   define:{'process.env.NODE_ENV':'"production"'},minify:true,legalComments:'eof'
 });
 await build({
-  stdin:{contents:['style','motion','scenes','cinema'].map(n=>'@import "../'+n+'.css";').join('\n'),resolveDir:process.cwd(),loader:'css'},
+  stdin:{contents:['style','motion','scenes','cinema','transitions'].map(n=>'@import "../'+n+'.css";').join('\n'),resolveDir:process.cwd(),loader:'css'},
   bundle:true,external:['assets/*','fonts/*','*.webp','*.woff2','*.jpg'],minify:true,outfile:'../page.css'
 });
