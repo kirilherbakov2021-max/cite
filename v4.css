@@ -1,0 +1,26 @@
+/* обложка */
+.hero h1{font-size:clamp(68px,17vw,270px);line-height:.86;position:relative;z-index:2}
+.hero:after{opacity:.07}
+#kagune{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mix-blend-mode:screen}
+.kanji{position:absolute;right:2vw;top:110px;writing-mode:vertical-rl;font:900 clamp(20px,3vw,44px)/1 serif;letter-spacing:.3em;color:var(--accent);opacity:.75;pointer-events:none}
+/* секции */
+main>section:not(.hero){padding:clamp(80px,10vw,160px) 0}
+#about h2,.love-copy h2,.caption-title,#links h2{font:900 clamp(38px,7.4vw,118px)/1 Unbounded,sans-serif;text-transform:uppercase;letter-spacing:-.04em}
+#emblem,#kiss,.jokes>div,.match>div,.reaction{border-radius:0;clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
+.links a b{font-size:clamp(14px,3.4vw,42px)}
+#links.split{grid-template-columns:100%}
+.links{border-width:1px 0;background:none}.links a{padding-block:clamp(18px,3vw,34px)}
+/* ленты */
+.tape{overflow:hidden;background:var(--accent);color:#070709;rotate:-2deg;width:108%;margin:-18px -4%;position:relative;z-index:3;padding:12px 0;font:400 clamp(26px,4vw,54px)/1 Anton,sans-serif;white-space:nowrap}
+.tape.dark{background:#f4f3f6;rotate:2deg}
+.tape div{display:inline-block;will-change:transform}
+/* счётчик прокрутки */
+#ghoul{position:fixed;left:14px;bottom:14px;z-index:40;font:400 clamp(34px,5vw,72px)/1 Anton,sans-serif;color:transparent;-webkit-text-stroke:1px var(--accent);pointer-events:none}
+/* появление */
+.rv{opacity:0;translate:0 60px;filter:blur(10px);transition:opacity .8s var(--ease),translate 1s var(--ease),filter .8s}
+.rv.on{opacity:1;translate:none;filter:none}
+/* интро */
+#intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#060607;font:400 30vw/1 Anton,sans-serif;color:#f4f3f6;cursor:pointer;transition:clip-path .8s var(--ease)}
+#intro.out{clip-path:polygon(0 0,100% 0,100% 0,0 0)}
+@media(max-width:760px){.kanji{display:none}#ghoul{opacity:.5}.hero h1{font-size:21vw}}
+.still #kagune,.still #intro{display:none}.still .rv{opacity:1;translate:none;filter:none;transition:none}
