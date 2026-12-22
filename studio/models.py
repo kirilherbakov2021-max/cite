@@ -88,7 +88,15 @@ for s in [-1,1]:
         x=s*(.87+.09*i)
         horn([(x,.14,-.27,.022),(x,.14,-.57-i*.11,.018)],gold)
         horn([(x,.14,-.57-i*.11,.026),(x,.14,-.67-i*.11,.061),(x,.14,-1.03-i*.11,.001)],red)
+    # Layered temple locks. The vertex shader bends the free ends.
+    for j in range(7):
+        a=j/6
+        horn([(s*.78,.18,.52-a*.42,.098),
+              (s*(1.09+.18*a),.22,.21-a*.44,.145),
+              (s*(1.48-.24*a),.27,-.02-a*.76,.097),
+              (s*(1.73-.32*a),.19,.13-a*1.35,.004)], [silver,ink,bone,ink,silver,red,ink][j],5)
 save('hero-character')
+if os.getenv('MASK_ONLY'):quit()
 # Fantasy desert arena. Two open plazas centered on X -1.42 and +1.42.
 stone=[material('Stone'+str(i),c) for i,c in enumerate([(.24,.17,.15),(.39,.28,.22),(.57,.4,.27),(.23,.22,.27)])]
 box(0,0,-.14,5.6,3.55,.24,ink)

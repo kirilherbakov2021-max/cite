@@ -27,7 +27,9 @@ with sync_playwright() as pw:
         for width, height in [(1440,820),(1280,720),(768,1024),(660,680),(414,736),(360,640)]:
             page.set_viewport_size(dict(width=width,height=height))
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
-        for selector in ("#terrain", "#inspect span", ".jewel [data-model]"):
+        assert page.locator("#inspect").is_visible()
+        assert "43e317035ca84ba89a598a6be6698eac" in page.locator("#blade a").get_attribute("href")
+        for selector in ("#terrain", ".jewel [data-model]"):
             page.evaluate("s => document.querySelector(s).scrollIntoView({block:'center',behavior:'instant'})", selector)
             if not reduced:
                 page.wait_for_selector(selector+".loaded")

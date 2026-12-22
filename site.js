@@ -258,7 +258,7 @@ record();
 function resetTest(text) {
   clearTimeout(waiting);
   waiting = start = null;
-  test.classList.remove('go');
+  test.classList.remove('go','waiting');
   test.textContent = text;
 }
 test.onclick = () => {
@@ -269,16 +269,18 @@ test.onclick = () => {
     record();
     return resetTest(ms + ' мс · Ещё раз');
   }
+  test.classList.add('waiting');
   test.textContent = 'Жди сигнала…';
   waiting = setTimeout(() => {
     waiting = null;
+    test.classList.remove('waiting');
     test.classList.add('go');
     test.textContent = 'Огонь!';
     start = performance.now();
   }, 1300+rand(3000));
 };
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && (waiting || start)) resetTest('Начать тест');
+  if (document.hidden && (waiting || start)) resetTest('Проверить реакцию');
 });
 
 const since = new Date(2026,9,20).getTime();
@@ -297,8 +299,8 @@ function tick() {
 }
 tick();
 setInterval(tick, 1000);
-$('#letter').onclick = () => $('dialog').showModal();
-$('dialog button').onclick = () => $('dialog').close();
+$('#letter').onclick = () => $('#love dialog').showModal();
+$('#love dialog button').onclick = () => $('#love dialog').close();
 
 let cans = 0;
 $('#drink').onclick = () => {
@@ -354,19 +356,19 @@ function secret() {
   const active = document.body.classList.contains('zxc');
   storage.set('zxc',active?'1':'0');
   if(!document.body.classList.contains('still')){
-    for(const el of [$('#emblem img'),$('h1')]) el.animate(
+    for(const el of [$('#emblem .orbit'),$('h1')]) el.animate(
       ['none','6px 0 #ff2341,-6px 0 #976cff','-4px 1px #ff2341,4px 1px #976cff','none'].map((textShadow,i)=>({textShadow,translate:(i===1?4:i===2?-4:0)+'px'})),
       {duration:320,easing:'steps(2)'});
   }
   $('#emblem').setAttribute('aria-pressed',active);
-  $('#emblem span').textContent = active ? 'ON' : 'OFF';
+  $('#emblem small span').textContent = active ? 'ON' : 'OFF';
   spectrum();
 }
 $('#emblem').onclick = secret;
 if(storage.get('zxc')==='1'){
   document.body.classList.add('zxc');
   $('#emblem').setAttribute('aria-pressed','true');
-  $('#emblem span').textContent='ON';
+  $('#emblem small span').textContent='ON';
   spectrum();
 }
 function theme(light){

@@ -25,7 +25,7 @@ main>section:not(.hero)::before{content:'';position:absolute;pointer-events:none
 #love dialog[open]::backdrop{background:#050309b8}
 @media(prefers-reduced-motion:no-preference){
   @media(min-width:1000px) and (min-height:720px) and (pointer:fine){
-    html:not(:has(.still,dialog[open])){scroll-snap-type:y proximity}
+    html:not(:has(.still,dialog:modal)){scroll-snap-type:y proximity}
     main>section{scroll-snap-align:start}
   }
   #progress{transition:transform .19s ease-out}

@@ -77,13 +77,34 @@ function Plumes(){
     </mesh>)}</group>;
 }
 function Artwork({host,name}){
-  const {scene}=useGLTF(new URL(name+'.glb',assets).href,new URL('draco/',assets).href);
-  const model=useRef(), time=useRef(0);
+  const {scene}=useGLTF(new URL(name+'.glb?v=6',assets).href,new URL('draco/',assets).href);
+  const model=useRef(), time=useRef(0), wind=useRef({value:0});
   const map=name==='mirage-relief', fox=name==='hero-character', heart=name==='heart';
   const {size}=useThree();
   const scale=Math.min(1,size.width/size.height/(map?1.74:fox?1.2:heart?1:2.7));
   useLayoutEffect(()=>{
-    scene.traverse(o=>{if(o.isMesh)o.material.side=DoubleSide;});
+    scene.traverse(o=>{
+      if(!o.isMesh)return;
+      o.material.side=DoubleSide;
+      if(!fox)return;
+      const eye=o.material.name==='Core';
+      o.material.customProgramCacheKey=()=>eye?'blink':'mane';
+      o.material.onBeforeCompile=shader=>{
+        shader.uniforms.seconds=wind.current;
+        shader.vertexShader='uniform float seconds;\n'+shader.vertexShader.replace('#include <begin_vertex>', `
+          #include <begin_vertex>
+          float x=abs(position.x);
+          ${eye ? `
+            float closeEye=1.-smoothstep(.026,.167,abs(mod(seconds,4.7)-2.4));
+            transformed.y=mix(position.y,.33*x-.10,closeEye*.98);
+          ` : `
+            float weight=smoothstep(.86,1.64,x)*(1.-smoothstep(-.19,-.14,position.z));
+            transformed.y+=weight*(.11*sin(seconds*2.7+x*3.+position.y*4.)+.03*sin(seconds*5.));
+            transformed.z+=weight*.09*sin(seconds*1.9+position.y*3.);
+          `}
+        `);
+      };
+    });
     host.classList.add('loaded');
     return ()=>host.classList.remove('loaded');
   },[host,scene]);
@@ -92,8 +113,9 @@ function Artwork({host,name}){
     const t=time.current+=Math.min(.08,dt);
     const age=(performance.now()-Number(host.dataset.spin||0))/1000;
     if(fox){
+      wind.current.value=t;
       m.rotation.y=MathUtils.damp(m.rotation.y,Math.sin(t*.61)*.28+mouse.x*.35,4,dt);
-      m.rotation.x=MathUtils.damp(m.rotation.x,.08+mouse.y*.19,5,dt);
+      m.rotation.x=MathUtils.damp(m.rotation.x,.08+.052*Math.sin(t*1.44)+mouse.y*.19,5,dt);
       m.rotation.z=Math.sin(t*.82)*.055;
       m.position.y=.075*Math.sin(t*1.35);
       m.scale.setScalar(scale*1.12);

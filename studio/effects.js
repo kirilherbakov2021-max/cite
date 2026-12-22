@@ -6,7 +6,7 @@ const one=s=>document.querySelector(s);
 const all=s=>[...document.querySelectorAll(s)];
 const fine=matchMedia('(hover:hover) and (pointer:fine)');
 const moving=()=>!document.body.classList.contains('still');
-const mask=one('#mask'), mode=one('#mode'), inspect=one('#inspect');
+const mask=one('#mask'), mode=one('#mode');
 const video=one('#mist');
 const visible=new Set(), mounts=new Map();
 let capable, world, cover=false, animated;
@@ -32,7 +32,7 @@ function sync(){
     host.dispatchEvent(new Event('run'));
     if(!run||mounts.has(host)||!available())continue;
     mounts.set(host,null);
-    world??=import(new URL('./world.js?v=5',import.meta.url).href);
+    world??=import(new URL('./world.js?v=7',import.meta.url).href);
     world.then(({mount})=>{
       if(!moving()){mounts.delete(host);return;}
       mounts.set(host,mount(host));
@@ -46,7 +46,6 @@ function sync(){
   mode.hidden=!moving()||(!loaded&&(!economical||capable===false));
   mode.disabled=!loaded&&requested;
   mode.textContent=loaded?(cover?'Маска / 3D':'Обложка / 2D'):(requested?'Загрузка…':'Включить 3D');
-  inspect.hidden=!moving()||!inspect.firstElementChild.classList.contains('loaded');
 }
 const io=new IntersectionObserver(entries=>{
   for(const entry of entries){
@@ -71,9 +70,6 @@ mode.onclick=()=>{
 
   sync();
 };
-function spin(){inspect.firstElementChild.dataset.spin=performance.now();}
-inspect.onpointerenter=spin;
-inspect.onclick=spin;
 document.addEventListener('visibilitychange',sync);
 
 let sequence,reticleFrame;

@@ -31,53 +31,58 @@ function ease(t,a,b) {
   return x*x*(3-2*x);
 }
 
-// Coordinates refer to the supplied 1344 × 756 cover.
-function eyelid() {
-  const c=$('#blink'), art=$('.art'), g=c.getContext('2d');
-  function place() {
-    const w=art.clientWidth,h=art.clientHeight;
-    const mobile=innerWidth<=760;
-    const scale=mobile?h*.74/756:Math.max(w/1344,h/756);
-    const anchor=mobile?1:matchMedia('(max-aspect-ratio:1/1)').matches?.90:innerWidth<=980?.82:1;
-    Object.assign(c.style,{
-      width:250*scale+'px',height:170*scale+'px',
-      left:(w-1344*scale)*anchor+1020*scale+'px',
-      top:(mobile?0:(h-756*scale)/2)+225*scale+'px'
-    });
-  }
-  new ResizeObserver(place).observe(art);
-  const shade=g.createLinearGradient(0,49,0,124);
-  shade.addColorStop(0,'#1c171a');shade.addColorStop(.52,'#605958');shade.addColorStop(1,'#b1a6a0');
-  let closed=false;
-  const restart=scene(art,t=>{
-    const f=t%6.8;
-    const amount=Math.max(...[1.9,5.1,5.51].map(a=>ease(f,a,a+.105)-ease(f,a+.14,a+.32)));
-    if (!closed && !amount) return;
-    closed=!!amount;
-    g.clearRect(0,0,250,170);
-    if (!amount) return;
-    g.beginPath();
-    g.moveTo(42,66);
-    g.bezierCurveTo(101,47,166,55,195,108);
-    g.bezierCurveTo(168,55+68*amount,101,47+104*amount,42,66);
-    g.fillStyle=shade;g.fill();
-    g.save();
-    g.clip();
-    g.strokeStyle='#130d112e';g.lineWidth=.85;
-    for(let i=0;i<60;i++){
-      const x=40+i*3;
-      g.beginPath();g.moveTo(x,55);
-      g.lineTo(x+19,83+6*Math.sin(i*12));g.stroke();
+// Composite far arcs, Blender lettering and near arcs, in depth order.
+function orbit(){
+  const target=$('#emblem'), img=target.querySelector('img'), canvas=target.querySelector('canvas');
+  const g=canvas.getContext('2d');
+  const tau=Math.PI*2;
+  let speed=1, phase=0, last=0;
+  scene(target,t=>{
+    const dt=t-last;last=t;
+    speed+=((target.matches(':hover')?1.8:1)-speed)*Math.min(1,dt*4);
+    phase+=dt*speed;
+    g.clearRect(0,0,1000,650);
+    const purple=target.getAttribute('aria-pressed')==='true';
+    for(const front of [false,true]){
+      if(front)g.drawImage(img,0,0,1000,650);
+      for(let j=0;j<3;j++){
+        const a=phase*(j===1?-.82:1+j*.35)+j*2;
+        const r=[463,405,435][j], h=84+32*Math.sin(a*.52+j);
+        const color=j===1?'#bdccdb':purple?'#ab69ff':'#ff2445';
+        g.save();
+        g.translate(505,321);
+        g.rotate(-.28+.125*Math.sin(a*.37)+j*.045);
+        g.scale(1,h/r);
+        g.beginPath();
+        g.arc(0,0,r,front?0:Math.PI,front?Math.PI:tau);
+        g.restore();
+        g.save();
+        g.globalAlpha=front?1:.56;
+        g.lineWidth=j===2?1:4;
+        g.strokeStyle=color;
+        g.stroke();
+        g.lineWidth=1;
+        g.strokeStyle='#fff9';g.stroke();
+        g.translate(505,321);
+        g.rotate(-.28+.125*Math.sin(a*.37)+j*.045);
+        for(let i=0;i<42;i++){
+          const u=a-i*.008*(j===1?-1:1);
+          if((Math.sin(u)>0)!==front)continue;
+          g.globalAlpha=(1-i/42)**2;
+          g.beginPath();g.arc(Math.cos(u)*r,Math.sin(u)*h,i?3:7,0,tau);
+          g.fillStyle=i?color:'#fff';
+          if(!i){const halo=g.createRadialGradient(Math.cos(u)*r,Math.sin(u)*h,1,Math.cos(u)*r,Math.sin(u)*h,23);
+            halo.addColorStop(0,color);halo.addColorStop(1,color+'00');
+            g.fillStyle=halo;g.fillRect(Math.cos(u)*r-23,Math.sin(u)*h-23,46,46);g.fillStyle='#fff';}
+          g.fill();
+        }
+        g.restore();
+      }
     }
-    g.restore();
-    g.beginPath();g.moveTo(42,66);
-    g.bezierCurveTo(101,47+104*amount,168,55+68*amount,195,108);
-    g.lineWidth=7;g.strokeStyle='#100e10';g.stroke();
-  },60);
-  $('.hero').addEventListener('click',e=>{
-    if(!e.target.closest('a,button'))restart(1.9);
-  });
+  },40);
+  target.classList.add('orbit-ready');
 }
+$('#emblem img').decode().then(orbit).catch(()=>{});
 
 // Inverse cylindrical projection. Match the photographed front exactly at rest.
 // Reconstruct the unprinted back from narrow strips of the dark sides.
@@ -136,7 +141,7 @@ const coolerObserver=new IntersectionObserver(([entry])=>{
   Promise.all([img.decode(),document.fonts.load('86px Anton')]).then(cylinder).catch(()=>{});
 },{rootMargin:'500px'});
 coolerObserver.observe($('#can'));
-eyelid();
+
 
 // Original pixel characters drawn joint by joint, on a 168 × 142 grid.
 function couple() {
@@ -177,11 +182,11 @@ function couple() {
     rect(x-6+dir*2,y+1,13,2,white);
     rect(x-2,y-3,5,1,white);
   }
-  function body(x,y,girl,reach,shy) {
+  function body(x,y,girl,reach,shy,step=0) {
     const hip=98;
     for(const dir of [-1,1]){
-      const knee=x+dir*6, ankle=x+dir*8-(girl&&dir<0?6*reach:0);
-      const lift=girl&&dir<0?8*reach:0;
+      const knee=x+dir*6, ankle=girl?44+dir*8+10*ease(step,dir>0?0:.45,dir>0?.55:1)-(dir<0?14*reach:0):x+dir*8;
+      const lift=girl?(dir<0?13*reach:1*reach)+5*Math.sin(Math.PI*ease(step,dir>0?0:.45,dir>0?.55:1)):0;
       line(knee,hip,ankle,122-lift,11,ink);
       line(knee,hip,ankle,122-lift,7,'#282434');
       line(knee-2,hip,ankle-2,119-lift,1,'#494158');
@@ -199,7 +204,7 @@ function couple() {
       arm(x+12,y+3,x+16,85-5*reach,x+19+5*reach,94-13*reach);
     } else {
       arm(x-12,y+5,x-16,89,x-15,100);
-      arm(x+12,y+4,x+17,88-8*shy,x+16-2*shy,99-38*shy);
+      if(shy<=.01)arm(x+12,y+4,x+18,87,x+16,99);
     }
   }
   function face(x,y,girl,kiss,blush,blink,surprise) {
@@ -209,7 +214,8 @@ function couple() {
     oval(x,y+4,20,16,skin);
     const shift=girl?6:-3;
     for(const d of [-1,1]) {
-      const px=x+d*8+shift;
+      if(girl&&kiss&&d>0)continue;
+      const px=girl&&kiss?x+8:x+d*8+shift;
       if(blink){
         line(px-3,y+6,px,y+4,2,ink);line(px,y+4,px+3,y+6,2,ink);
       }else{
@@ -226,7 +232,7 @@ function couple() {
     }
     const mx=x+shift*1.6;
     if(girl&&kiss) {
-      rect(x+19,y+8,5,2,'#bc5167');rect(x+21,y+7,2,4,'#e06e7a');
+      rect(x+19,y+8,6,2,'#bc5167');rect(x+21,y+7,2,4,'#e06e7a');
     }else if(surprise)oval(mx,y+14,2,2,'#923f54');
     else {rect(mx-2,y+14,5,1,ink);rect(mx+3,y+13,1,1,ink);}
     // Separate locks with two tones and broken specular highlights.
@@ -253,39 +259,58 @@ function couple() {
     }
   }
   function draw(time) {
-    const t=time%7.6, breathe=Math.sin(time*3);
-    const reach=ease(t,1.1,2.25)-ease(t,3.15,4.35);
-    const surprise=t>2.05&&t<3.6;
-    const shy=ease(t,2.3,3.8)-ease(t,5.4,6.65);
-    const blush=ease(t,2.1,2.75)-ease(t,5.8,7.3);
-    const x=48+18*reach,y=55+breathe-8*reach;
-    const bx=108+2*shy, by=48-breathe-3*Number(surprise)+3*shy;
+    const t=time%8.6, breathe=Math.sin(time*2.7);
+    const step=ease(t,.75,1.52)-ease(t,3.8,4.7);
+    const reach=ease(t,1.33,2.25)-ease(t,2.98,3.87);
+    const contact=ease(t,2,2.25)-ease(t,2.98,3.26);
+    const jump=ease(t,2.19,2.38)-ease(t,2.38,2.77);
+    const surprise=t>2.19&&t<3.36;
+    const shy=ease(t,2.74,4.07)-ease(t,6.1,7.47);
+    const blush=ease(t,2.2,3.25)-ease(t,6.4,8.05);
+    const base=44+10*step, lift=3*Math.sin(step*Math.PI);
+    const x=base+11*reach,y=55+breathe-6*reach-lift;
+    const bx=108+2*jump-3*shy, by=48-breathe-3*jump+3*shy;
     g.clearRect(0,0,168,142);
-    oval(81,129,60,4,'#150e22');
+    for(const center of [base,108]){
+      oval(center,129,24,4,'#1c112c');oval(center,128,18,3,'#0e0716');
+    }
     for(let i=0;i<5;i++){
       const dx=x-20+i*7;
-      const end=dx-7-8*reach+2*Math.sin(time*2+i);
+      const end=dx-7-13*reach+3*Math.sin(time*2+i*.45);
       line(dx,y-5,end,93-i%2*4,11,ink);
       line(dx,y-5,end,93-i%2*4,9,lilac);
       line(dx,y-5,end,90-i%2*4,6,'#e2ddef');
     }
-    body(108,70-breathe,false,0,shy);
-    body(48+12*reach,74-6*reach,true,reach,0);
-    face(bx,by,false,false,blush,(t>.64&&t<.8)||shy>.93,surprise);
-    face(x,y,true,reach>.89,0,reach>.45||t>4.5,false);
-    if(t>2&&t<5.4) {
-      const rise=(t-2)*6;
-      heart(70,23-rise,2);
-      if(t>2.6)heart(57,32-rise,1);
+    body(108,70-breathe-jump*2,false,0,shy);
+    body(base+3*reach,74-6*reach-lift,true,reach,0,step);
+    function tilt(cx,cy,angle){
+      g.save();g.translate(cx,cy+18);g.rotate(angle);g.translate(-cx,-cy-18);
     }
-    if(surprise) {
-      line(138,15,135,25,3,white);rect(133,29,3,3,red);
-      line(147,19,141,27,3,white);rect(138,31,3,3,red);
+    tilt(bx,by,.09*jump-.13*shy);
+    face(bx,by,false,false,blush,(t>.64&&t<.8)||shy>.93,surprise);
+    g.restore();
+    tilt(x,y,.115*reach-.09*Math.sin(step*Math.PI));
+    face(x,y,true,contact>.2,0,reach>.49||(t>4.5&&t<6.2),false);
+    // Small cherry barrette on the near temple.
+    heart(x-21,y-10,1);
+    g.restore();
+    if(shy>.01)arm(120,74,126,87-7*shy,124-4*shy,99-36*shy);
+    for(let i=0;i<3;i++){
+      const age=t-2.23-i*.37;
+      if(age<=0||age>=2.6)continue;
+      g.globalAlpha=ease(age,0,.18)-ease(age,1.8,2.6);
+      heart(74+i*11+Math.sin(age*3)*3,21-age*7,i?1:2);
+      g.globalAlpha=1;
+    }
+    if(surprise){
+      g.globalAlpha=ease(t,2.19,2.31)-ease(t,3,3.36);
+      for(let i=0;i<3;i++)line(136+2*i,32+i*5,141+4*i,23+i*8,2,i===1?red:white);
+      g.globalAlpha=1;
     }
   }
   button.classList.add('ready');
-  const replay=scene(button,draw,16,2.8);
-  button.onclick=()=>replay(.8);
+  const replay=scene(button,draw,30,2.8);
+  button.onclick=()=>replay(.4);
 }
 const coupleObserver=new IntersectionObserver(([entry])=>{
   if(!entry.isIntersecting)return;
@@ -293,3 +318,80 @@ const coupleObserver=new IntersectionObserver(([entry])=>{
   couple();
 },{rootMargin:'500px'});
 coupleObserver.observe($('#kiss'));
+
+// Use the author's hosted viewer. Never request the model files directly.
+function karambit(){
+  const panel=$('#blade'), frame=$('#blade iframe'), status=$('#blade small');
+  const poster='3D недоступно · открыто превью';
+  let visible=false, api, script, timer, generation=0, spinning;
+  function reset(){
+    generation++;
+    clearTimeout(timer);
+    timer=null;
+    api=null;
+    panel.classList.remove('ready');
+    frame.removeAttribute('src');
+    frame.tabIndex=-1;
+  }
+  function load(){
+    const token=++generation;
+    status.textContent='Загрузка 3D…';
+    function fail(){
+      if(token!==generation)return;
+      status.textContent=poster;
+      reset();
+    }
+    timer=setTimeout(fail,25000);
+    script??=new Promise((resolve,reject)=>{
+      const tag=document.createElement('script');
+      tag.src='https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js';
+      tag.crossOrigin='anonymous';
+      tag.integrity='sha384-9zoKPFaCdLZWOanLWfvsW1wp8ElBsVLSumafwhJrv3OzVRd41q3iDZmXhWiinYP5';
+      tag.onload=resolve; tag.onerror=reject;
+      document.head.append(tag);
+    });
+    script.then(()=>{
+      if(token!==generation)return;
+      const viewer=new window.Sketchfab(frame);
+      viewer.init('43e317035ca84ba89a598a6be6698eac',{
+        autostart:1,autospin:spinning?.65:0,ui_infos:0,ui_controls:0,ui_hint:0,ui_stop:0,
+        success(client){
+          if(token!==generation)return;
+          api=client;
+          api.addEventListener('viewerready',()=>{
+            if(token!==generation)return;
+            clearTimeout(timer);
+            panel.classList.add('ready');
+            status.textContent='Потяни, чтобы повернуть';
+            sync();
+          });
+          api.start();
+        },error:fail
+      });
+    }).catch(fail);
+  }
+  function sync(){
+    const modal=panel.matches(':modal');
+    const animate=!document.body.classList.contains('still');
+    const run=!document.hidden&&(modal||(visible&&animate));
+    frame.tabIndex=modal?0:-1;
+    if(spinning!==animate){reset();spinning=animate;}
+    if(!run){if(api)api.stop();return;}
+    if(api){api.start();return;}
+    if(!frame.hasAttribute('src')&&status.textContent!==poster&&!timer)load();
+  }
+  $('#inspect').onclick=()=>{
+    panel.removeAttribute('open');
+    panel.showModal();
+    if(status.textContent===poster){timer=null;status.textContent='';}
+    sync();
+  };
+  $('#blade .blade-bar button').onclick=()=>panel.close();
+  panel.onclose=()=>{panel.show();sync();$('#inspect').focus({preventScroll:true});};
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe($('.gun'));
+  document.addEventListener('visibilitychange',sync);
+  new MutationObserver(()=>{
+    if(spinning===document.body.classList.contains('still'))sync();
+  }).observe(document.body,{attributes:true,attributeFilter:['class']});
+}
+karambit();

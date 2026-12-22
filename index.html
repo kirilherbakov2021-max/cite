@@ -21,12 +21,12 @@
 <link rel="icon" href="assets/kaneki-faceit.webp">
 <link rel="preload" href="assets/hero.webp" as="image" fetchpriority="high">
 <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="page.css?v=5">
-<script defer src="site.js?v=5"></script>
-<script defer src="motion.js?v=5"></script>
-<script defer src="scenes.js"></script>
+<link rel="stylesheet" href="page.css?v=7">
+<script defer src="site.js?v=7"></script>
+<script defer src="motion.js?v=7"></script>
+<script defer src="scenes.js?v=7"></script>
 <script type="module">
-  const start = () => import('./assets/3d/effects.js?v=5');
+  const start = () => import('./assets/3d/effects.js?v=7');
   if ('requestIdleCallback' in window) requestIdleCallback(start, {timeout: 1000});
   else setTimeout(start, 0);
 </script>
@@ -67,7 +67,7 @@
 </header>
 <main id="top">
  <section class="hero">
-  <div class="art" role="img" aria-label="Герой Tokyo Ghoul с красным глазом"><canvas id="blink" width="250" height="170" aria-hidden="true"></canvas></div>
+  <div class="art" role="img" aria-label="Герой Tokyo Ghoul с красным глазом"></div>
   <div id="showcase" aria-hidden="true">
    <video id="mist" muted loop playsinline preload="none"></video>
    <div id="mask" data-model="hero-character"></div>
@@ -89,14 +89,15 @@
   </div>
  </section>
  <section id="about" class="wrap split">
-  <button id="emblem" aria-pressed="false">
-   <img loading="lazy" fetchpriority="low" src="assets/993.webp" alt="993" width="1200" height="780">
+  <button id="emblem" aria-label="993 · Режим ZXC" aria-pressed="false">
+   <span class="orbit"><img loading="lazy" src="assets/core.webp" alt="993" width="1200" height="780"><canvas width="1000" height="650" aria-hidden="true"></canvas></span>
    <small>1000 − 7 &nbsp; / &nbsp; ZXC <span>OFF</span></small>
   </button>
   <div class="bio">
    <small>01 / Досье</small><h2>Кто я<span>?</span></h2>
-   <p>Пока ты выговариваешь Celestyal, они уже поставили на B.</p>
-   <p>Вечером пересматриваю Tokyo Ghoul или в пятнадцатый раз скачиваю CS2. Если в дискорде тихо, значит, Ангел написала.</p>
+   <p>Я Celestyal. Учусь на первом курсе ААГ на программиста.</p>
+   <p>Люблю CS2 и нейронки. Могу сесть на пять минут проверить одну идею, а потом заметить, что уже ночь. В CS та же история с «последней каткой».</p>
+   <p>Аниме смотрю редко, хотя по этой странице так и не скажешь. А больше всего люблю свою девушку. Её зовут Ангел.</p>
    <a class="inline" href="https://t.me/Mdruk">Написать в Telegram ↗</a>
   </div>
  </section>
@@ -118,13 +119,25 @@
      <button class="inline" id="reroll">Другой матч ↻</button></div>
     </div>
     <div class="stats">
-     <div class="gun"><strong>FACEIT <span data-count="8">8</span></strong> AK-47<button id="inspect" aria-label="Осмотреть клинок" hidden><span data-model="knife-ak"></span></button></div>
+     <div class="gun"><strong>FACEIT <span data-count="8">8</span></strong> AK-47
+      <dialog id="blade" open aria-label="Karambit Autotronic">
+       <div class="blade-view">
+        <img loading="lazy" alt="Karambit Autotronic" src="https://media.sketchfab.com/models/43e317035ca84ba89a598a6be6698eac/thumbnails/1f3271efc34749839f59739fc393dd39/640x360.jpeg">
+        <iframe title="Karambit Autotronic · CS2Items.pro" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>
+       </div>
+       <button id="inspect" aria-label="Осмотреть Karambit Autotronic в 3D">Осмотреть ↗</button>
+       <div class="blade-bar"><button aria-label="Закрыть осмотр">×</button><strong>★ Karambit | Autotronic</strong>
+        <a target="_blank" rel="noopener noreferrer" href="https://sketchfab.com/3d-models/karambit-autotronic-43e317035ca84ba89a598a6be6698eac">CS2Items.pro · Sketchfab ↗</a>
+        <small role="status">Загрузка 3D…</small>
+       </div>
+      </dialog>
+     </div>
      <div id="stats" class="row"></div>
      <div id="feed"></div>
     </div>
    </div>
-   <div class="reaction row"><div>Проверим реакцию?<br><small id="best">Жми, когда появится «Огонь»</small></div>
-    <button class="btn" id="test" aria-live="polite">Начать тест</button></div>
+   <div class="reaction row"><div>Тест реакции<br><small id="best">Жми, когда появится «Огонь»</small></div>
+    <button class="btn" id="test" aria-live="polite">Проверить реакцию</button></div>
    <details id="records"><summary>Мои лучшие попытки</summary><ol></ol></details>
   </div>
  </section>
