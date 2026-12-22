@@ -1,0 +1,84 @@
+/* The document is fully readable when scripting or animation is unavailable. */
+.spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#quote{display:inline}
+#roundTime{height:3px;margin:12px 0 0;width:100%;background:#ffffff1a}
+#roundTime i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffb3a5);transform-origin:left;box-shadow:0 0 10px var(--accent)}
+#score{font-variant-numeric:tabular-nums;perspective:520px}
+#score>span{display:inline-grid;min-width:1em;perspective:280px;text-align:center;vertical-align:baseline}
+#score>span>*{grid-area:1/1;backface-visibility:hidden}
+.old-score::before{content:attr(data-previous)}
+#stats [data-count]{display:inline-block;min-width:.55em;font-variant-numeric:tabular-nums}
+#stats>div:first-child{min-width:38%}
+#stats>div:last-child{min-width:24%}
+#feed{overflow:hidden}
+.arrow{display:inline-block}
+.click-wave{position:fixed;z-index:90;width:22px;height:22px;margin:-11px 0 0 -11px;border:1px solid var(--accent);border-radius:50%;pointer-events:none}
+.click-wave.strong{border-color:var(--text);box-shadow:0 0 10px var(--accent),inset 0 0 8px var(--accent)}
+.love-spark{position:absolute;pointer-events:none;left:calc(7% + var(--n)*16%);top:calc(51% + var(--n)*4%);opacity:0;color:#ff93b9;font:20px/1 Arial;text-shadow:0 0 14px #eb5692}
+main>section:not(.hero){position:relative}
+main>section:not(.hero)::before{content:'';position:absolute;pointer-events:none;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0%,var(--accent) 23%,var(--line) 75%,transparent);transform-origin:0 50%}
+#love::before{--accent:#cca0ff}
+#cs{background:radial-gradient(ellipse at 9% 29%,#2c121954,transparent 55%),linear-gradient(0deg,#08070c,#101013 26%,#111114 74%,#060607)}
+#love{background:radial-gradient(ellipse at 30% 50%,#321d49,transparent 59%),linear-gradient(#08070c,#110c19,#060607)}
+#progress{height:3px;box-shadow:0 0 14px color-mix(in srgb,var(--accent),transparent 40%)}
+#love dialog[open]{transform-origin:50% 70%}
+#love dialog[open]::backdrop{background:#050309b8}
+@media(prefers-reduced-motion:no-preference){
+  @media(min-width:1000px) and (min-height:720px) and (pointer:fine){
+    html:not(:has(.still,dialog:modal)){scroll-snap-type:y proximity}
+    main>section{scroll-snap-align:start}
+  }
+  #progress{transition:transform .19s ease-out}
+  .hero .eyebrow{animation:rise .64s var(--ease) backwards}
+  .hero h1{animation:titleIn .87s var(--ease) .16s backwards}
+  .hero p,.hero .actions{animation:none}
+  #quote>span{animation:key .001s linear calc(.53s + var(--letter)*.026s) backwards}
+  .hero .byline{animation:fade .5s ease .9s backwards}
+  .hero .actions a:first-child{animation:rise .66s var(--ease) 1.05s backwards}
+  .hero .actions a:last-child{animation:rise .66s var(--ease) 1.19s backwards}
+  .hero .actions a:focus-visible,.arriving:focus-within{animation:none}
+  .hero:not(.original) #mask.loaded{animation:maskAppear 1.1s var(--ease) backwards}
+  .arriving{animation:unveil .85s var(--ease) var(--delay,0ms) backwards}
+  .traced::before{animation:lineDraw 1.15s var(--ease) backwards}
+  .traced #feed>div{animation:logIn .55s var(--ease) backwards}
+  .traced #feed>div+div{animation-delay:.11s}
+  .old-score{animation:flipOut .25s ease-in both}
+  .new-score{animation:flipIn .42s var(--ease) .18s both}
+  #love.traced .love-spark{animation:floatUp 4.7s ease-out calc(var(--n)*-.79s) infinite}
+  #love.traced .jewel b{display:inline-block;animation:beat 1.45s ease infinite}
+  #love.traced #timer>div:last-child span{display:inline-block;animation:timePulse 1s ease-in-out infinite}
+  #love dialog[open]{animation:letterOpen .65s var(--ease) backwards}
+  #love dialog[open]::backdrop{animation:fade .5s ease}
+  #love dialog[open] p{animation:rise .68s var(--ease) .17s backwards}
+  .click-wave{animation:wave .55s ease-out forwards}
+  .jokes>div,.map,.stats,.arrow,nav a,.links a svg{transition:transform .38s var(--ease),color .25s,box-shadow .3s,border-color .3s}
+  button:active:not(:disabled),a:active{scale:.96}
+  @keyframes key{from{opacity:0}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes maskAppear{from{opacity:0;transform:scale(.8) rotate(-5deg)}}
+  @keyframes unveil{from{opacity:0;transform:translateY(45px) scale(.972)}to{opacity:1;transform:none}}
+  @keyframes lineDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes logIn{from{opacity:0;transform:translateX(-22px)}}
+  @keyframes flipOut{to{opacity:0;transform:rotateX(-90deg) translateY(10%)}}
+  @keyframes flipIn{from{opacity:0;transform:rotateX(90deg) translateY(-12%);color:var(--accent)}55%{color:var(--accent);text-shadow:0 0 22px var(--accent)}to{opacity:1;transform:none}}
+  @keyframes wave{from{opacity:.9;transform:scale(.25)}to{opacity:0;transform:scale(3.4)}}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(0) scale(.55)}25%{opacity:.82}65%{opacity:.46}100%{opacity:0;transform:translate(18px,-150px) rotate(22deg) scale(1.13)}}
+  @keyframes beat{0%,44%,100%{transform:scale(1)}14%,31%{transform:scale(1.18);text-shadow:0 0 20px #ff629e}21%{transform:scale(1.04)}}
+  @keyframes timePulse{50%{text-shadow:0 0 15px #ce86ffa6;transform:translateY(-2px)}}
+  @keyframes letterOpen{from{transform:translateY(50px) rotate(-2deg) scale(.94);opacity:0}to{transform:none;opacity:1}}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  body:not(.still) .actions .btn:hover{scale:1.05;box-shadow:0 12px 36px #fc294847,0 0 0 1px var(--accent)}
+  .actions .primary:hover svg{transform:translate(3px,-3px)}
+  .actions svg{transition:transform .28s var(--ease)}
+  .actions a:last-child:hover .arrow{color:#09090b;transform:translate(4px,3px)}
+  .links a:hover .arrow{transform:translate(5px,-4px) scale(1.25)}
+  .links a:hover svg{transform:scale(1.17) rotate(-7deg)}
+  body:not(.still) .jokes>div:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 18px 34px #0005,inset 0 0 30px #f7395210}
+  body:not(.still) :is(.map,.stats):hover{box-shadow:inset 0 0 0 1px var(--accent),inset 0 0 48px #ff304810}
+  body:not(.still) nav a:hover{transform:translateY(-3px);text-shadow:0 0 14px #ff36596b}
+  body:not(.still) .inline:hover{color:var(--accent);box-shadow:0 7px 10px -8px var(--accent)}
+}
+.still .old-score,.still .love-spark{display:none}
+.still #roundTime{visibility:hidden}
+.still .arrow,.still .actions svg,.still .links a svg{transform:none!important}

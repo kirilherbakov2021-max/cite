@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kirilherbakov2021-max.github.io/cite/sitemap.xml
