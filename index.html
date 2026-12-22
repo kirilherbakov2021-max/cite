@@ -21,19 +21,20 @@
 <link rel="icon" href="assets/kaneki-faceit.webp">
 <link rel="preload" href="assets/hero.webp" as="image" fetchpriority="high">
 <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="page.css?v=8">
-<script defer src="site.js?v=8"></script>
-<script defer src="motion.js?v=8"></script>
-<script defer src="scenes.js?v=8"></script>
+<link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="page.css?v=11">
+<script defer src="site.js?v=11"></script>
+<script defer src="motion.js?v=11"></script>
+<script defer src="scenes.js?v=11"></script>
 <script type="module">
-  const start = () => import('./assets/3d/effects.js?v=8');
-  if ('requestIdleCallback' in window) requestIdleCallback(start, {timeout: 1000});
+  const start = () => import('./assets/3d/effects.js?v=11');
+  if ('requestIdleCallback' in window) requestIdleCallback(start, {timeout: 900});
   else setTimeout(start, 0);
 </script>
 </head>
 <body>
 <!-- ===== SVG sprite ===== -->
-<svg width="0" height="0" style="position:absolute">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-tg" viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></symbol>
     <symbol id="i-ds" viewBox="0 0 24 24"><path fill="currentColor" d="M20.3 4.4A19.7 19.7 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.6 19.6 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18.1A19.8 19.8 0 0 0 6.2 21l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.1 14.1 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.2-.9-9.7-3.5-13.6zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.4 8 10.4s2.2 1.1 2.2 2.5-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.5 2.2-2.5 2.2 1.1 2.2 2.5-1 2.4-2.2 2.4z"/></symbol>
@@ -44,6 +45,7 @@
     <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol>
   </defs>
 </svg>
+
 <header>
  <div id="progress"></div>
  <div class="wrap row">
@@ -53,18 +55,26 @@
   </nav>
   <div class="sound">
    <button id="play" aria-label="Включить музыку"><svg><use href="#i-play"/></svg></button>
-   <button id="expand" aria-controls="player" aria-expanded="false" aria-label="Выбор трека и громкость"><canvas width="96" height="44"></canvas> <b id="trackName">ETHNIC</b> <span>⌄</span></button>
+   <button id="expand" aria-controls="player" aria-expanded="false" aria-label="Выбор трека и громкость"><canvas width="96" height="44"></canvas> <b id="trackName">ETHNIC</b> <span class="chev" aria-hidden="true">⌄</span></button>
   </div>
-  <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Меню">☰</button>
+  <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Меню"><span class="bars" aria-hidden="true"></span></button>
  </div>
  <div id="player" hidden>
   <audio src="ethnic.mp3" preload="none" loop></audio>
-  <div class="row"><img alt="" src="assets/kaneki-faceit.webp" width="72" height="72"><div><b id="trackTitle">ETHNIC (SPEED UP)</b><small id="artist">Defka, fiveal, афоня рекордс</small></div></div>
-  <div id="tracks" role="group" aria-label="Выбор трека"><button>Ethnic</button><button>Mirage</button><button>Angel</button></div>
+  <div class="row player-head">
+   <div class="disc-wrap"><img alt="" src="assets/kaneki-faceit.webp" width="72" height="72"></div>
+   <div class="track-meta">
+    <span class="deck-tag">AUDIO DECK // 993</span>
+    <b id="trackTitle">ETHNIC (SPEED UP)</b>
+    <small id="artist">Defka, fiveal, афоня рекордс</small>
+   </div>
+  </div>
+  <div id="tracks" role="group" aria-label="Выбор трека"><button type="button">Ethnic</button><button type="button">Mirage</button><button type="button">Angel</button></div>
   <input id="seek" aria-label="Перемотка" type="range" min="0" max="1" step=".1" value="0" disabled>
-  <div class="row"><span id="position">0:00</span><label>Громкость <input id="volume" type="range" min="0" max="1" step=".01"></label></div>
+  <div class="row player-foot"><span id="position">0:00</span><label>Громкость <input id="volume" type="range" min="0" max="1" step=".01"></label></div>
  </div>
 </header>
+
 <main id="top">
  <section class="hero">
   <div class="art" role="img" aria-label="Герой Tokyo Ghoul с красным глазом"></div>
@@ -73,53 +83,76 @@
    <div id="mask" data-model="hero-character"></div>
   </div>
   <canvas id="wind" aria-hidden="true"></canvas>
-  <div class="wrap">
-   <div class="eyebrow">東京喰種 <i></i> 1000 − 7</div>
+  <div class="wrap hero-content">
+   <div class="eyebrow"><span class="jp">東京喰種</span> <i></i> <span>1000 − 7</span> <em class="tag-pill">FACEIT LVL 8</em></div>
    <h1>CELESTYAL<span>.</span></h1>
-   <p><span id="quote">Стреляю эффектно, но не попадаю.</span><br><span class="byline">FACEIT 8. Семь уровней — заслуга тиммейтов.</span></p>
+   <p class="hero-lead"><span id="quote">Стреляю эффектно, но не попадаю.</span><br><span class="byline">FACEIT 8 · AK-47 · Mirage. Семь уровней — заслуга тиммейтов.</span></p>
    <div class="actions">
-    <a class="btn primary" href="https://t.me/+RVnm4ylC_qlmYWYy"><svg><use href="#i-tg"/></svg>Мой канал</a>
+    <a class="btn primary" href="https://t.me/+RVnm4ylC_qlmYWYy" target="_blank" rel="noopener noreferrer"><svg><use href="#i-tg"/></svg>Мой канал</a>
     <a class="btn" href="#links">Все ссылки <span class="arrow">↘</span></a>
    </div>
   </div>
   <div class="base wrap row">
-   <a href="#about"><img src="assets/kaneki-faceit.webp" width="40" height="40" alt=""> @cele._.styal</a>
-   <button id="mode" hidden>Обложка / 2D</button>
-   <a href="#about">Листай вниз <b>↓</b></a>
+   <a class="profile-chip" href="#about"><img src="assets/kaneki-faceit.webp" width="40" height="40" alt=""> <span>@cele._.styal</span> <i class="online-dot" aria-hidden="true"></i></a>
+   <button id="mode" type="button" hidden>Обложка / 2D</button>
+   <a class="scroll-cue" href="#about">Листай вниз <b>↓</b></a>
   </div>
  </section>
+
  <section id="about" class="wrap split">
-  <button id="emblem" aria-label="993 · Режим ZXC" aria-pressed="false">
+  <button id="emblem" type="button" aria-label="993 · Режим ZXC" aria-pressed="false" data-spotlight>
+   <span class="card-index" aria-hidden="true">ZXC // CORE</span>
    <span class="orbit"><img loading="lazy" src="assets/core.webp" alt="993" width="1200" height="780"><canvas width="1000" height="650" aria-hidden="true"></canvas></span>
-   <small>1000 − 7 &nbsp; / &nbsp; ZXC <span>OFF</span></small>
+   <small class="emblem-bar"><span>1000 − 7</span> <b>ZXC <span class="zxc-state">OFF</span></b></small>
   </button>
   <div class="bio">
-   <small>01 / Досье</small><h2>Кто я<span>?</span></h2>
+   <div class="sec-meta"><small>01 / Досье</small><span class="meta-code">UID #993</span></div>
+   <h2>Кто я<span>?</span></h2>
    <p>Я Celestyal. Учусь на первом курсе ААГ на программиста.</p>
    <p>Люблю CS2 и нейронки. Могу сесть на пять минут проверить одну идею, а потом заметить, что уже ночь. В CS та же история с «последней каткой».</p>
    <p>Аниме смотрю редко, хотя по этой странице так и не скажешь. А больше всего люблю свою девушку. Её зовут Ангел.</p>
-   <a class="inline" href="https://t.me/Mdruk">Написать в Telegram ↗</a>
+   <div class="bio-chips" aria-label="Ключевые факты">
+    <span><i>◆</i> FACEIT 8 LVL</span>
+    <span><i>⌖</i> AK-47 / MIRAGE</span>
+    <span><i>♡</i> АНГЕЛ · 20.10.26</span>
+   </div>
+   <a class="inline" href="https://t.me/Mdruk" target="_blank" rel="noopener noreferrer">Написать в Telegram ↗</a>
   </div>
  </section>
+
  <section id="cs">
   <div class="wrap">
-   <div class="row"><small>02 / Counter-Strike 2</small><small>5 × 5 &nbsp; / &nbsp; MR12</small></div>
+   <div class="row sec-head">
+    <div class="sec-meta"><small>02 / Counter-Strike 2</small><span class="meta-code">DE_MIRAGE</span></div>
+    <small class="sec-spec">5 × 5 &nbsp; / &nbsp; MR12 &nbsp; / &nbsp; LIVE SIM</small>
+   </div>
    <div class="match">
-    <div class="map">
-     <h2>Mirage</h2>
-     <div class="score" id="score" aria-live="polite" aria-atomic="true"><span id="won"></span> : <span id="lost"></span></div>
+    <div class="map" data-spotlight>
+     <div class="map-top">
+      <h2>Mirage</h2>
+      <span class="map-tag">TACTICAL OVERVIEW</span>
+     </div>
+     <div class="score" id="score" aria-live="polite" aria-atomic="true"><span id="won"></span><i>:</i><span id="lost"></span></div>
      <div id="arena" aria-hidden="true">
+      <canvas id="radarHud" width="560" height="240"></canvas>
       <div id="terrain" data-model="mirage-relief"></div>
       <b data-point="A">A</b><b data-point="B">B</b>
      </div>
      <div id="rounds" aria-hidden="true"></div>
-     <small>Симуляция матча · <span id="round"></span></small>
+     <small class="round-status">Симуляция матча · <span id="round"></span></small>
      <div id="roundTime" aria-hidden="true"><i></i></div>
-     <div class="match-actions"><button class="inline" id="pauseMatch">Пауза</button>
-     <button class="inline" id="reroll">Другой матч ↻</button></div>
+     <div class="match-actions">
+      <button class="inline" type="button" id="pauseMatch">Пауза</button>
+      <button class="inline" type="button" id="reroll">Другой матч ↻</button>
+     </div>
     </div>
-    <div class="stats">
-     <div class="gun"><strong>FACEIT <span data-count="8">8</span></strong> AK-47
+    <div class="stats" data-spotlight>
+     <div class="gun">
+      <div class="gun-info">
+       <span class="lvl-pill">LVL <i class="lvl-pip"></i></span>
+       <strong>FACEIT <span data-count="8">8</span></strong>
+       <span class="weapon-sub">AK-47 · PRIMARY RIFLE</span>
+      </div>
       <dialog id="blade" open aria-label="Karambit Autotronic">
        <div class="blade-view">
         <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -128,14 +161,18 @@
          </clipPath></defs>
         </svg>
         <div class="blade-poster">
-        <img loading="lazy" alt="Karambit Autotronic" src="https://media.sketchfab.com/models/43e317035ca84ba89a598a6be6698eac/thumbnails/1f3271efc34749839f59739fc393dd39/640x360.jpeg">
+         <img loading="eager" decoding="async" alt="★ Karambit | Autotronic" src="assets/karambit.jpg" width="1024" height="576">
         </div>
         <iframe title="Karambit Autotronic · CS2Items.pro" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>
        </div>
-       <button id="inspect" aria-label="Осмотреть Karambit Autotronic в 3D">Осмотреть ↗</button>
-       <div class="blade-bar"><button aria-label="Закрыть осмотр">×</button><strong>★ Karambit | Autotronic</strong>
-        <a target="_blank" rel="noopener noreferrer" href="https://sketchfab.com/3d-models/karambit-autotronic-43e317035ca84ba89a598a6be6698eac">CS2Items.pro · Sketchfab ↗</a>
-        <small role="status">Загрузка 3D…</small>
+       <button id="inspect" type="button" aria-label="Осмотреть Karambit Autotronic в 3D">Осмотреть ↗</button>
+       <div class="blade-bar">
+        <div class="blade-meta">
+         <strong>★ Karambit | Autotronic</strong>
+         <a target="_blank" rel="noopener noreferrer" href="https://sketchfab.com/3d-models/karambit-autotronic-43e317035ca84ba89a598a6be6698eac">CS2Items.pro · Sketchfab ↗</a>
+         <small role="status">Загрузка 3D…</small>
+        </div>
+        <button type="button" class="blade-close" aria-label="Закрыть осмотр">×</button>
        </div>
       </dialog>
      </div>
@@ -143,51 +180,110 @@
      <div id="feed"></div>
     </div>
    </div>
-   <div class="reaction row"><div>Тест реакции<br><small id="best">Жми, когда появится «Огонь»</small></div>
-    <button class="btn" id="test" aria-live="polite">Проверить реакцию</button></div>
+   <div class="reaction row" data-spotlight>
+    <div class="reaction-copy">
+     <span class="reaction-kicker">AIM REFLEX TRAINER</span>
+     <strong>Тест реакции</strong>
+     <small id="best">Жми, когда появится «Огонь»</small>
+    </div>
+    <button class="btn" type="button" id="test" aria-live="polite">Проверить реакцию</button>
+   </div>
    <details id="records"><summary>Мои лучшие попытки</summary><ol></ol></details>
   </div>
  </section>
+
  <section id="love">
   <canvas id="stars" aria-hidden="true"></canvas>
   <div class="wrap split">
-   <button id="kiss" aria-label="Повторить поцелуй">
-    <noscript><img loading="lazy" src="assets/couple-white.png" width="1024" height="1024" alt="Мы с Ангелом в пиксельном стиле"></noscript>
-    <canvas width="168" height="142" aria-hidden="true"></canvas>
+   <button id="kiss" type="button" aria-label="Повторить поцелуй" data-spotlight>
+    <span class="love-frame">
+     <noscript><img loading="lazy" src="assets/couple-white.png" width="1024" height="1024" alt="Мы с Ангелом в пиксельном стиле"></noscript>
+     <canvas width="168" height="142" aria-hidden="true"></canvas>
+    </span>
     <small>Повторить поцелуй ↻</small>
    </button>
-   <div>
-    <small>03 / Вместе с 20.10.2026</small>
+   <div class="love-copy">
+    <div class="sec-meta"><small>03 / Вместе с 20.10.2026</small><span class="meta-code">FOREVER ♡</span></div>
     <h2>Ангел<span class="jewel" aria-hidden="true"><span data-model="heart"></span><b>♡</b></span></h2>
     <div class="row" id="timer" role="timer" aria-label="Время вместе с Ангелом"></div>
-    <p>Выйду ради тебя даже при 14:14.<br>Ладно, дай доиграть раунд.</p>
-    <button class="inline" id="letter">Если ты Ангел, нажми сюда ♡</button>
+    <p class="love-quote">Выйду ради тебя даже при 14:14.<br><span>Ладно, дай доиграть раунд.</span></p>
+    <button class="inline" type="button" id="letter">Если ты Ангел, нажми сюда ♡</button>
    </div>
   </div>
-  <dialog aria-label="Письмо для Ангела"><button aria-label="Закрыть">×</button><small>20.10.2026</small><h3>Ангел,</h3><p>Мне нравится, что даже после самой удачной катки лучший момент вечера — услышать твой голос.</p>Люблю тебя ♡</dialog>
+  <dialog id="loveDialog" aria-label="Письмо для Ангела">
+   <button type="button" class="dialog-close" aria-label="Закрыть">×</button>
+   <small>20.10.2026 · ЛИЧНОЕ</small>
+   <h3>Ангел,</h3>
+   <p>Мне нравится, что даже после самой удачной катки лучший момент вечера — услышать твой голос.</p>
+   <div class="letter-sign">Люблю тебя ♡</div>
+  </dialog>
  </section>
+
  <section id="memes" class="wrap">
-  <h2 class="caption">04 / После катки</h2>
+  <div class="row sec-head">
+   <div class="sec-meta"><small>04 / После катки</small><span class="meta-code">AFTERMATCH</span></div>
+   <small class="sec-spec">ИНТЕРАКТИВ · 3 МОДУЛЯ</small>
+  </div>
+  <h2 class="caption-title">Арсенал тильта<span>.</span></h2>
   <div class="jokes">
-   <div class="cool"><button id="can" aria-label="Раскрутить банку"><img width="313" height="740" data-src="assets/cooler-dark.png" alt="Кулер Adrenaline Rush" loading="lazy"><canvas width="313" height="740" aria-hidden="true"></canvas></button><div><h3>Моё рабочее место</h3><p id="dose">Два литра уверенности. Ноль попаданий.</p><div id="level" aria-hidden="true"><i></i></div><button class="inline" id="drink">Налить ещё +</button></div></div>
-   <div class="exc"><small>Почему я умер?</small><h3 id="reason" aria-live="polite">Звук сзади был спереди.</h3><button class="inline" id="roll">Другая отмазка ↻</button><a id="share" target="_blank" rel="noopener noreferrer">В Telegram ↗</a></div>
-   <div class="calc"><h3 id="task">1000 − 7</h3><div id="answers"></div><small id="streak" aria-live="polite">Сколько будет?</small></div>
+   <div class="cool" data-spotlight>
+    <span class="wm" aria-hidden="true">2L</span>
+    <button id="can" type="button" aria-label="Раскрутить банку"><img width="313" height="740" data-src="assets/cooler-dark.png" alt="Кулер Adrenaline Rush" loading="lazy"><canvas width="313" height="740" aria-hidden="true"></canvas></button>
+    <div class="cool-copy">
+     <small class="card-tag">01 // РАБОЧЕЕ МЕСТО</small>
+     <h3>Моё рабочее место</h3>
+     <p id="dose">Два литра уверенности. Ноль попаданий.</p>
+     <div id="level" aria-hidden="true"><i></i></div>
+     <button class="inline" type="button" id="drink">Налить ещё +</button>
+    </div>
+   </div>
+   <div class="exc" data-spotlight>
+    <span class="wm" aria-hidden="true">WHY</span>
+    <small class="card-tag">02 // ПОЧЕМУ Я УМЕР?</small>
+    <h3 id="reason" aria-live="polite">Звук сзади был спереди.</h3>
+    <div class="exc-actions">
+     <button class="inline" type="button" id="roll">Другая отмазка ↻</button>
+     <a id="share" target="_blank" rel="noopener noreferrer">В Telegram ↗</a>
+    </div>
+   </div>
+   <div class="calc" data-spotlight>
+    <span class="wm" aria-hidden="true">993</span>
+    <small class="card-tag">03 // ZXC СЧЁТ</small>
+    <h3 id="task">1000 − 7</h3>
+    <div id="answers"></div>
+    <small id="streak" aria-live="polite">Сколько будет?</small>
+   </div>
   </div>
  </section>
+
  <section id="links" class="wrap split">
-  <div><small>05 / Связь</small><h2>Ссылки<span>.</span></h2>
-   <button id="copy" class="inline">Скопировать @Mdruk</button>
+  <div class="links-intro">
+   <div class="sec-meta"><small>05 / Связь</small><span class="meta-code">DIRECT</span></div>
+   <h2>Ссылки<span>.</span></h2>
+   <p class="links-sub">Все актуальные площадки, пати в CS2 и личка в Telegram.</p>
+   <button id="copy" type="button" class="inline">Скопировать @Mdruk</button>
   </div>
   <div class="links">
-   <a href="https://t.me/+RVnm4ylC_qlmYWYy"><svg><use href="#i-tg"/></svg><div><small>Telegram</small>Мой канал</div><span class="arrow" aria-hidden="true">↗</span></a>
-   <a href="https://t.me/Mdruk"><svg><use href="#i-tg"/></svg><div><small>Telegram</small>@Mdruk</div><span class="arrow" aria-hidden="true">↗</span></a>
-   <a href="https://discord.gg/Vg8W6Egz"><svg><use href="#i-ds"/></svg><div><small>Discord</small>Собираем пати</div><span class="arrow" aria-hidden="true">↗</span></a>
-   <a href="https://www.tiktok.com/@cele._.styal"><svg><use href="#i-tt"/></svg><div><small>TikTok</small>@cele._.styal</div><span class="arrow" aria-hidden="true">↗</span></a>
-   <a href="https://m.vk.ru/trugouldeadinsidezombeulitka"><svg><use href="#i-vk"/></svg><div><small>VK</small>trugouldeadinsidezombeulitka</div><span class="arrow" aria-hidden="true">↗</span></a>
+   <a href="https://t.me/+RVnm4ylC_qlmYWYy" target="_blank" rel="noopener noreferrer"><span class="link-ico"><svg><use href="#i-tg"/></svg></span><div><small>Telegram · Канал</small><b>Мой канал</b></div><span class="arrow" aria-hidden="true">↗</span></a>
+   <a href="https://t.me/Mdruk" target="_blank" rel="noopener noreferrer"><span class="link-ico"><svg><use href="#i-tg"/></svg></span><div><small>Telegram · Личка</small><b>@Mdruk</b></div><span class="arrow" aria-hidden="true">↗</span></a>
+   <a href="https://discord.gg/Vg8W6Egz" target="_blank" rel="noopener noreferrer"><span class="link-ico"><svg><use href="#i-ds"/></svg></span><div><small>Discord · Сервер</small><b>Собираем пати</b></div><span class="arrow" aria-hidden="true">↗</span></a>
+   <a href="https://www.tiktok.com/@cele._.styal" target="_blank" rel="noopener noreferrer"><span class="link-ico"><svg><use href="#i-tt"/></svg></span><div><small>TikTok</small><b>@cele._.styal</b></div><span class="arrow" aria-hidden="true">↗</span></a>
+   <a href="https://m.vk.ru/trugouldeadinsidezombeulitka" target="_blank" rel="noopener noreferrer"><span class="link-ico"><svg><use href="#i-vk"/></svg></span><div><small>VK · Профиль</small><b>trugouldeadinsidezombeulitka</b></div><span class="arrow" aria-hidden="true">↗</span></a>
   </div>
  </section>
 </main>
-<footer class="wrap row"><span>© CELESTYAL 2026</span><button id="theme" aria-pressed="false">Светлая тема</button><button id="motion" aria-pressed="true">Анимации</button><a href="#top">Наверх ↑</a></footer>
+
+<footer class="wrap footer">
+ <div class="footer-brand">
+  <span class="footer-copy">© CELESTYAL 2026</span>
+  <span class="footer-hint">Подсказка: нажми 7 раз на <em>993</em> или напечатай <em>ZXC</em></span>
+ </div>
+ <div class="footer-controls">
+  <button id="theme" type="button" aria-pressed="false">Светлая тема</button>
+  <button id="motion" type="button" aria-pressed="true">Анимации · вкл</button>
+  <a href="#top">Наверх ↑</a>
+ </div>
+</footer>
 <div role="status" id="toast"></div>
 <div id="reticle" aria-hidden="true"></div>
 </body></html>
