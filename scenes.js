@@ -446,7 +446,7 @@ mirageRadar();
 function karambit() {
   const panel = $('#blade'), frame = $('#blade iframe'), status = $('#blade .blade-meta small'), posterEl = $('.blade-poster');
   const posterMsg = '3D недоступно · открыто HD-превью';
-  let visible = false, api, script, timer, generation = 0, spinning;
+  let api, script, timer, generation = 0, spinning;
 
   // Interactive 3D perspective tilt on the real cutout photo before/without 3D iframe
   const gunCard = $('.gun');
@@ -490,7 +490,11 @@ function karambit() {
       tag.crossOrigin = 'anonymous';
       tag.integrity = 'sha384-9zoKPFaCdLZWOanLWfvsW1wp8ElBsVLSumafwhJrv3OzVRd41q3iDZmXhWiinYP5';
       tag.onload = resolve;
-      tag.onerror = reject;
+      tag.onerror = () => {
+        script = null;
+        tag.remove();
+        reject(new Error('Sketchfab unavailable'));
+      };
       document.head.append(tag);
     });
     script.then(() => {
@@ -506,7 +510,7 @@ function karambit() {
             if (token !== generation) return;
             clearTimeout(timer);
             panel.classList.add('ready');
-            status.textContent = 'Потяни, чтобы повернуть · колёсико — зум';
+            status.textContent = matchMedia('(pointer:coarse)').matches ? 'Поверни нож пальцем' : 'Потяни, чтобы повернуть · колёсико — зум';
             sync();
           });
           api.start();
@@ -519,10 +523,15 @@ function karambit() {
   function sync() {
     const modal = panel.matches(':modal');
     const animate = !document.body.classList.contains('still');
-    const run = !document.hidden && (modal || (visible && animate));
+    // Only the explicit Inspect action may request the external viewer.
+    const run = !document.hidden && modal;
     frame.tabIndex = modal ? 0 : -1;
     if (spinning !== animate) { reset(); spinning = animate; }
-    if (!run) { if (api) api.stop(); return; }
+    if (!run) {
+      if (api) api.stop();
+      if (!modal && (api || timer || frame.hasAttribute('src'))) reset();
+      return;
+    }
     if (api) { api.start(); return; }
     if (!frame.hasAttribute('src') && status.textContent !== posterMsg && !timer) load();
   }
@@ -530,6 +539,7 @@ function karambit() {
   $('#inspect').onclick = () => {
     panel.removeAttribute('open');
     panel.showModal();
+    panel.querySelector('.blade-close').focus({preventScroll:true});
     if (status.textContent === posterMsg) { timer = null; status.textContent = ''; }
     sync();
   };
@@ -543,7 +553,7 @@ function karambit() {
     sync();
     $('#inspect').focus({preventScroll: true});
   };
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe($('.gun'));
+  sync();
   document.addEventListener('visibilitychange', sync);
   new MutationObserver(() => {
     if (spinning === document.body.classList.contains('still')) sync();

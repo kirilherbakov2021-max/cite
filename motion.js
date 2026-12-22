@@ -38,6 +38,7 @@ $('#copy').onclick = async () => {
 if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
   document.querySelectorAll('[data-spotlight]').forEach(card => {
     card.addEventListener('pointermove', e => {
+      if (document.body.classList.contains('still') || e.pointerType !== 'mouse') return;
       const r = card.getBoundingClientRect();
       card.style.setProperty('--sx', (e.clientX - r.left) + 'px');
       card.style.setProperty('--sy', (e.clientY - r.top) + 'px');
@@ -134,16 +135,22 @@ function schedule() {
     animation = requestAnimationFrame(paint);
   }
 }
-const heroEl = $('.hero'), artEl = $('.hero .art');
+const heroEl = $('.hero'), artEl = $('.hero .art'), maskEl = $('#mask');
 heroEl.addEventListener('pointermove', e => {
   const nx = e.clientX / innerWidth - 0.5;
   const ny = e.clientY / innerHeight - 0.5;
   aim = 6 * nx;
-  if (e.pointerType === 'mouse' && !document.body.classList.contains('still') && artEl) {
+  if (e.pointerType === 'mouse' && !document.body.classList.contains('still') &&
+      (heroEl.classList.contains('original') || !maskEl.classList.contains('loaded'))) {
     artEl.style.setProperty('--hx', (-nx * 14).toFixed(1) + 'px');
     artEl.style.setProperty('--hy', (-ny * 10).toFixed(1) + 'px');
   }
 }, {passive: true});
+heroEl.addEventListener('pointerleave', () => {
+  aim = 0;
+  artEl.style.removeProperty('--hx');
+  artEl.style.removeProperty('--hy');
+});
 const viewport = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (entry.isIntersecting) { visible.add(entry.target); resizeSky(); }
@@ -158,6 +165,8 @@ function motion() {
   const enabled = !reduced.matches && storage.get('motion') !== 'off';
   document.body.classList.toggle('still', !enabled);
   if (!enabled) {
+    artEl.style.removeProperty('--hx');
+    artEl.style.removeProperty('--hy');
     document.querySelectorAll('.arriving').forEach(el => el.classList.remove('arriving'));
     document.querySelectorAll('.click-wave,.floating-heart').forEach(el => el.remove());
   }

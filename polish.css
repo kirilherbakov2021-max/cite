@@ -1,5 +1,4 @@
-/* правки вёрстки */
-.score{align-self:center}
+/* Подписи секций */
 .sec-meta{flex-wrap:wrap}.sec-meta small,.sec-spec{white-space:nowrap}
 @media(max-width:600px){.sec-spec{display:none}}
 /* разрез кагуне */

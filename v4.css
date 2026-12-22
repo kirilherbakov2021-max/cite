@@ -1,26 +1,218 @@
-/* обложка */
-.hero h1{font-size:clamp(68px,17vw,270px);line-height:.86;position:relative;z-index:2}
-.hero:after{opacity:.07}
-#kagune{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mix-blend-mode:screen}
-.kanji{position:absolute;right:2vw;top:110px;writing-mode:vertical-rl;font:900 clamp(20px,3vw,44px)/1 serif;letter-spacing:.3em;color:var(--accent);opacity:.75;pointer-events:none}
-/* секции */
-main>section:not(.hero){padding:clamp(80px,10vw,160px) 0}
-#about h2,.love-copy h2,.caption-title,#links h2{font:900 clamp(38px,7.4vw,118px)/1 Unbounded,sans-serif;text-transform:uppercase;letter-spacing:-.04em}
-#emblem,#kiss,.jokes>div,.match>div,.reaction{border-radius:0;clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
-.links a b{font-size:clamp(14px,3.4vw,42px)}
-#links.split{grid-template-columns:100%}
-.links{border-width:1px 0;background:none}.links a{padding-block:clamp(18px,3vw,34px)}
-/* ленты */
-.tape{overflow:hidden;background:var(--accent);color:#070709;rotate:-2deg;width:108%;margin:-18px -4%;position:relative;z-index:3;padding:12px 0;font:400 clamp(26px,4vw,54px)/1 Anton,sans-serif;white-space:nowrap}
-.tape.dark{background:#f4f3f6;rotate:2deg}
-.tape div{display:inline-block;will-change:transform}
-/* счётчик прокрутки */
-#ghoul{position:fixed;left:14px;bottom:14px;z-index:40;font:400 clamp(34px,5vw,72px)/1 Anton,sans-serif;color:transparent;-webkit-text-stroke:1px var(--accent);pointer-events:none}
-/* появление */
-.rv{opacity:0;translate:0 60px;filter:blur(10px);transition:opacity .8s var(--ease),translate 1s var(--ease),filter .8s}
-.rv.on{opacity:1;translate:none;filter:none}
-/* интро */
-#intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#060607;font:400 30vw/1 Anton,sans-serif;color:#f4f3f6;cursor:pointer;transition:clip-path .8s var(--ease)}
-#intro.out{clip-path:polygon(0 0,100% 0,100% 0,0 0)}
-@media(max-width:760px){.kanji{display:none}#ghoul{opacity:.5}.hero h1{font-size:21vw}}
-.still #kagune,.still #intro{display:none}.still .rv{opacity:1;translate:none;filter:none;transition:none}
+/* Celestyal · art direction on top of the compiled base theme */
+.hero h1 {
+  font-size:clamp(74px,min(15.65vw,28svh),242px);
+  line-height:.92;
+  position:relative;
+  z-index:2;
+}
+.hero:after { opacity:.048 }
+#kagune {
+  position:absolute; inset:0; width:100%; height:100%;
+  z-index:-1; pointer-events:none;
+}
+.kanji {
+  position:absolute; right:1.55vw; top:34%; writing-mode:vertical-rl;
+  font:900 clamp(16px,1.52vw,28px)/1 serif; letter-spacing:.34em;
+  color:var(--accent); opacity:.79; pointer-events:none;
+  text-shadow:0 2px 6px #000b;
+}
+.hero .base { bottom:clamp(36px,3.8vw,62px); padding-top:12px }
+.hero { padding-bottom:119px }
+.hero .byline { text-wrap:pretty }
+.zxc #wind { filter:none }
+#mode { min-height:44px }
+body:not(.still) .hero:has(#mask.loaded):not(.original) h1 {
+  font-size:clamp(70px,min(12vw,24svh),195px)
+}
+body:not(.still) .hero:has(#mask.loaded):not(.original) .hero-lead { max-width:min(47vw,570px) }
+body:not(.still) .hero:has(#mask.loaded):not(.original) .kanji { opacity:.48 }
+body.still .hero:has(#mask.loaded):not(.original) #showcase { display:none }
+.hero h1.settled:not(.glitch) { animation:none }
+#toast:not(:empty) { pointer-events:none; bottom:max(18px,env(safe-area-inset-bottom)) }
+body.light #toast:not(:empty) { color:white }
+.hero .base .scroll-cue { color:#eeeaf0; text-shadow:0 1px 5px #030306,0 1px 15px #030306 }
+#nav { scrollbar-width:thin }
+#player input[type=range] { min-height:24px }
+#player .player-foot { gap:8px; flex-wrap:wrap }
+#player label { margin-left:auto }
+#player #tracks { gap:6px }
+.hero .btn,.map .inline,.blade-close { touch-action:manipulation }
+:focus-visible { outline:2px solid var(--accent-2); outline-offset:4px }
+.links a:focus-visible, #emblem:focus-visible, #kiss:focus-visible, #test:focus-visible {
+  outline:3px solid var(--accent-2); outline-offset:-5px
+}
+#player,header.open nav { max-height:calc(100dvh - 84px); overflow:auto; overscroll-behavior:contain }
+html:has(dialog:modal) { overflow-y:hidden }
+#blade:modal:not(.ready) .blade-poster { width:min(147cqw,208cqh); cursor:default }
+#blade:modal .blade-close { width:44px; height:44px; flex:none }
+#blade:modal .blade-bar { min-height:78px }
+#blade:modal .blade-meta strong { color:white }
+.blade-meta small { color:#bcbac7 }
+#blade:modal .blade-meta a { color:var(--accent-2) }
+#intro {
+  position:fixed; inset:0; z-index:200; display:grid; place-items:center;
+  background:#060607; color:#f4f3f6; cursor:pointer;
+  font:400 min(23vw,29svh)/1.2 Anton,sans-serif;
+  animation:curtain .52s var(--ease) .66s both;
+}
+#intro div { display:grid; place-items:center; transform:skewX(-6deg); white-space:nowrap }
+#intro span,#intro b { grid-area:1/1; font-weight:400 }
+#intro span { animation:subtract .18s ease-in .32s both }
+#intro i { font-style:normal; color:var(--accent) }
+#intro b { color:var(--accent); animation:difference .25s var(--ease) .39s both }
+@keyframes subtract { to { opacity:0; translate:0 -16%; filter:blur(4px) } }
+@keyframes difference { from { opacity:0; translate:0 14% } }
+@keyframes curtain {
+  from { clip-path:polygon(0 0,100% 0,100% 108%,0 126%) }
+  to { clip-path:polygon(0 0,100% 0,100% -20%,0 0) }
+}
+
+/* The countdown gets a reserved slot in the header, never over the content. */
+.brand { position:relative; flex:none }
+.brand span:not(#ghoul) { transition:opacity .2s }
+.brand.counting span:not(#ghoul) { opacity:0 }
+.brand #ghoul {
+  position:absolute; left:63px; opacity:0; pointer-events:none;
+  visibility:hidden; display:flex; align-items:center; gap:7px; color:inherit;
+  font:600 14px/1 var(--mono); letter-spacing:.04em; font-variant-numeric:tabular-nums;
+}
+.brand.counting #ghoul { visibility:visible; opacity:1 }
+#ghoul:before { content:'↓'; color:var(--accent); font-size:14px; border-left:1px solid var(--line-strong); padding-left:9px }
+.tape {
+  overflow:hidden; background:var(--accent); color:#070709;
+  rotate:-1.85deg; width:106%; margin:-13px -3%; position:relative;
+  z-index:3; padding:.23em 0; font:400 clamp(24px,3.45vw,50px)/1.1 Anton,sans-serif;
+  white-space:nowrap; pointer-events:none; user-select:none;
+}
+.tape.dark { background:#f4f3f6; rotate:1.85deg }
+.tape div { display:inline-block }
+.light .tape:not(.dark) { color:white }
+.light .tape.dark { color:#fff; background:#131118 }
+
+/* Compact rhythm. Leave room for keyboard focus and the fixed navigation. */
+main>section:not(.hero) { padding:clamp(54px,6.1vw,100px) 0 }
+#about h2,.love-copy h2,.caption-title,#links h2 {
+  font:850 clamp(38px,6.35vw,94px)/1.05 var(--display);
+  text-transform:uppercase; letter-spacing:-.032em; text-wrap:balance;
+}
+.caption-title { font-size:clamp(36px,5.25vw,76px) }
+#emblem,#kiss,.jokes>div,.match>div,.reaction {
+  border-radius:0;
+  clip-path:polygon(19px 0,100% 0,100% calc(100% - 19px),calc(100% - 19px) 100%,0 100%,0 19px)
+}
+#emblem,#kiss,.jokes>div { transition:transform .28s var(--ease),border-color .25s }
+#cs { padding-block:clamp(42px,4vw,70px) }
+#cs .map,#cs .stats { padding:clamp(16px,1.65vw,26px) }
+#cs .stats { display:flex; flex-direction:column; justify-content:space-between }
+#cs #feed { display:flex; flex-direction:column; justify-content:center; min-height:78px }
+#cs .match-actions .inline { margin-top:0 }
+#cs .round-status { margin-top:3px }
+#cs .reaction { padding:16px 21px }
+#cs #arena { margin:10px 0 }
+#cs .score { align-self:center }
+#links.split { grid-template-columns: minmax(0, .8fr) minmax(0,1.2fr); gap:clamp(24px,4vw,60px) }
+#links h2 { font-size:clamp(38px,5vw,70px) }
+.links { background:transparent; border-width:1px 0; border-radius:0 }
+.links a { padding:clamp(15px,1.45vw,22px) 14px }
+.links a b {
+  font-size:clamp(16px,1.85vw,27px); white-space:normal;
+  overflow-wrap:anywhere; overflow:visible; text-overflow:clip;
+}
+.links a:last-child b { font-size:clamp(13px,1.48vw,19px) }
+.links-sub { text-wrap:pretty }
+.links> a .link-ico { flex:none }
+#roll,#share { white-space:nowrap }
+#feed,.bio p { overflow-wrap:anywhere }
+body.light .hero .btn.primary:hover { color:#070709 }
+#loveDialog { max-height:85dvh; overflow-y:auto }
+@media (min-width:981px) {
+  #cs .gun { height:clamp(164px,22svh,204px) }
+  #cs #arena { height:clamp(145px,21svh,205px) }
+  #cs .score { font-size:clamp(62px,8.75svh,82px) }
+}
+@media (min-width:761px) and (max-width:980px) {
+  #links.split { grid-template-columns: .8fr 1.2fr; gap:20px }
+  .links a { padding-inline:8px; gap:10px }
+  .hero .hero-lead { max-width:52vw }
+  .hero .btn { padding:0 16px }
+  .brand { min-width:112px }
+  .brand #ghoul { left:58px; gap:4px; font-size:12px }
+  .brand #ghoul:before { padding-left:4px }
+  nav { gap:10px; font-size:10.5px }
+  .hero .art { background-position:center,center,89% center }
+  #timer small { letter-spacing:.06em }
+}
+@media (max-width:760px) {
+  :root { scroll-padding-top:65px }
+  .kanji { display:none }
+  .hero,body:not(.still) .hero:has(#mask.loaded):not(.original) { padding-bottom:112px }
+  .hero .base { bottom:27px }
+  .hero .art { background-position:center,90% top }
+  .hero h1,body:not(.still) .hero:has(#mask.loaded):not(.original) h1 {
+    font-size:min(21.3vw,128px); margin-block:.14em;
+  }
+  body:not(.still) .hero:has(#mask.loaded):not(.original) .hero-lead { max-width:100% }
+  .hero-lead { font-size:clamp(14px,4.05vw,17px) }
+  .hero-lead .byline{ margin-top:7px; font-size:13.5px }
+  .hero .btn { padding-inline:9px; font-size:11.5px; letter-spacing:.09em }
+  .hero .actions { margin-top:20px }
+  .tape { margin-block:-9px; font-size:clamp(23px,5vw,34px) }
+  main>section:not(.hero) { padding-block:52px }
+  #about h2,.love-copy h2,.caption-title,#links h2 { font-size:clamp(33px,9vw,54px) }
+  .caption-title { max-width:11em }
+  #links.split { grid-template-columns:100%; gap:20px }
+  .links a { gap:10px; padding:16px 10px }
+  .links a:last-child b { font-size:clamp(11px,3.22vw,16px) }
+  #kiss { justify-self:center }
+  .footer-controls { flex-wrap:wrap }
+  #theme,#motion,.footer-controls a { font-size:11px }
+  #cs .map,#cs .stats,#cs .reaction { padding:17px }
+  #cs #arena { margin-block:8px }
+  #cs .stats { justify-content:flex-start }
+  #cs .reaction { gap:10px }
+  #cs #feed { min-height:68px }
+  #cs .gun { padding:12px 14px }
+  #mode { padding-inline:12px }
+}
+@media (max-width:440px) {
+  .brand span:not(#ghoul) { display:none }
+  .brand #ghoul { left:calc(100% + 7px); gap:5px; font-size:12px }
+  #ghoul:before { padding-left:5px; font-size:10px }
+  .sound { padding-right:8px }
+  header>.wrap { gap:8px }
+  #expand { font-size:10.5px; gap:5px }
+  #expand canvas { width:35px }
+  #timer small { font-size:9.5px; letter-spacing:.08em }
+  #timer>div { padding-inline:3px }
+  #stats { gap:6px; padding-inline:10px; font-size:25px }
+}
+@media (max-width:365px) {
+  #ghoul:before { content:'' }
+  .brand #ghoul { gap:0; left:calc(100% + 3px) }
+  .hero .btn { font-size:10.5px; gap:5px; padding-inline:5px }
+  .hero-lead { font-size:13.5px }
+  .base { gap:6px }
+  #cs .gun { padding:10px }
+  #cs .map-tag { letter-spacing:.04em; font-size:9px }
+  #cs .map,#cs .stats,#cs .reaction { padding-inline:13px }
+  #cs .match-actions { gap:5px }
+  #cs #stats { font-size:22px; padding-inline:7px }
+  #cs .inline { letter-spacing:.05em }
+  .jokes .cool { gap:10px }
+  .jokes>div { padding:15px }
+  .links a { padding-inline:5px; gap:7px }
+  .links a:last-child b { font-size:11px }
+  .footer-controls { gap:6px }
+  #theme,#motion,.footer-controls a { font-size:10px; letter-spacing:.06em }
+  #player { padding:16px }
+  #player .player-foot { gap:4px; font-size:11.5px }
+  #volume { width:65px }
+}
+@media(max-height:650px) and (min-width:761px) {
+  .hero { padding-top:80px; min-height:590px }
+  .hero .base { bottom:34px }
+}
+.still #kagune,.still #intro { display:none }
+@media(prefers-reduced-motion:reduce) {
+  #kagune,#intro { display:none }
+}

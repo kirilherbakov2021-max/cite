@@ -14,12 +14,19 @@
   const title = document.querySelector('h1');
   function glitch() {
     if (calm()) return;
+    title.classList.add('settled');
     title.classList.remove('glitch');
     void title.offsetWidth;
     title.classList.add('glitch');
   }
   title.addEventListener('click', glitch);
-  title.addEventListener('animationend', e => { if (e.animationName === 'glitch') title.classList.remove('glitch'); });
+  function finish(e) {
+    if (e.animationName === 'glitch' && !title.getAnimations().some(a => a.animationName === 'glitch' && a.playState === 'running')) {
+      title.classList.remove('glitch');
+    }
+  }
+  title.addEventListener('animationend', finish);
+  title.addEventListener('animationcancel', finish);
   document.querySelectorAll('nav a, .actions a[href^="#"]').forEach(a => a.addEventListener('click', () => slash()));
   addEventListener('zxcchange', () => { slash(true); glitch(); });
 })();

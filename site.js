@@ -40,6 +40,13 @@ document.querySelectorAll('#nav a').forEach(a => {
 document.addEventListener('click', e => {
   if (!e.target.closest('#player, .sound, #menu')) panels();
 });
+// Collapse the mobile menu after a rotation or when focus moves into the page.
+addEventListener('resize', () => {
+  if (innerWidth > 760 && $('header').classList.contains('open')) panels();
+}, {passive:true});
+document.addEventListener('focusin', e => {
+  if (!e.target.closest('header')) panels();
+});
 function header() { $('header').classList.toggle('scrolled', scrollY > 24); }
 addEventListener('scroll', header, {passive: true});
 header();
@@ -349,7 +356,9 @@ const loveDialog = $('#loveDialog');
 $('#letter').onclick = () => loveDialog.showModal();
 $('#loveDialog .dialog-close').onclick = () => loveDialog.close();
 loveDialog.addEventListener('click', e => {
-  if (e.target === loveDialog) loveDialog.close();
+  if (e.target !== loveDialog) return;
+  const r = loveDialog.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) loveDialog.close();
 });
 
 // Cooler, Excuses & 1000 - 7 Mental Math
@@ -482,7 +491,7 @@ document.addEventListener('keydown', e => {
     const open = $('header button[aria-expanded="true"]');
     if (open) { panels(); open.focus(); }
   }
-  if (e.target.closest('input, textarea')) return;
+  if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, [contenteditable]')) return;
   keys = (keys + e.key.toLowerCase()).slice(-3);
   if (keys === 'zxc' || keys === 'ячс') { keys = ''; secret(); }
 });
