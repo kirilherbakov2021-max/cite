@@ -3,13 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>celestyal · 1000-7</title>
-<meta name="description" content="Celestyal — faceit 8 lvl, стреляю эффектно но не попадаю. Ангел ♡">
+<title>Celestyal — CS2, FACEIT 8 и Tokyo Ghoul</title>
+<meta name="description" content="Личная страница Celestyal. Сыграй матч на Mirage, проверь реакцию и попробуй дойти от 1000 до 6 с шагом в семь. Музыка и ссылки для связи.">
 <meta name="theme-color" content="#060607">
-<meta property="og:title" content="celestyal · 1000-7">
-<meta property="og:description" content="стреляю эффектно, но не попадаю · faceit 8 lvl · занят Ангелом ♡">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Celestyal · 1000 − 7">
+<meta property="og:description" content="Стреляю эффектно, но не попадаю. FACEIT 8, Mirage и Ангел.">
 <meta property="og:image" content="https://kirilherbakov2021-max.github.io/cite/assets/hero.jpg">
-<link rel="icon" href="assets/kaneki-faceit.jpg">
+<meta property="og:image:alt" content="Чёрно-белый портрет с красным глазом в стиле Tokyo Ghoul">
+<meta property="og:image:width" content="1344">
+<meta property="og:image:height" content="756">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Celestyal · 1000 − 7">
+<meta name="twitter:description" content="Стреляю эффектно, но не попадаю. FACEIT 8, Mirage и Ангел.">
+<meta name="twitter:image" content="https://kirilherbakov2021-max.github.io/cite/assets/hero.jpg">
+<link rel="icon" href="assets/kaneki-faceit.webp">
+<link rel="preload" href="assets/hero.webp" as="image">
 <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script defer src="site.js"></script>
@@ -40,20 +50,21 @@
   </nav>
   <div class="sound">
    <button id="play" aria-label="Включить музыку"><svg><use href="#i-play"/></svg></button>
-   <button id="expand" aria-controls="player" aria-expanded="false" aria-label="Настройки музыки"><canvas width="96" height="44"></canvas> ETHNIC <span>⌄</span></button>
+   <button id="expand" aria-controls="player" aria-expanded="false" aria-label="Выбор трека и громкость"><canvas width="96" height="44"></canvas> <b id="trackName">ETHNIC</b> <span>⌄</span></button>
   </div>
   <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Меню">☰</button>
  </div>
  <div id="player" hidden>
   <audio src="ethnic.mp3" preload="none" loop></audio>
-  <div class="row"><img alt="" src="assets/kaneki-faceit.jpg" width="72" height="72"><div>ETHNIC (SPEED UP)<br><small>Defka, fiveal, афоня рекордс</small></div></div>
+  <div class="row"><img alt="" src="assets/kaneki-faceit.webp" width="72" height="72"><div><b id="trackTitle">ETHNIC (SPEED UP)</b><small id="artist">Defka, fiveal, афоня рекордс</small></div></div>
+  <div id="tracks" role="group" aria-label="Выбор трека"><button>Ethnic</button><button>Mirage</button><button>Angel</button></div>
   <input id="seek" aria-label="Перемотка" type="range" min="0" max="1" step=".1" value="0" disabled>
-  <div class="row"><output>0:00</output><label>Громкость <input id="volume" type="range" min="0" max="1" step=".01"></label></div>
+  <div class="row"><span id="position">0:00</span><label>Громкость <input id="volume" type="range" min="0" max="1" step=".01"></label></div>
  </div>
 </header>
 <main id="top">
  <section class="hero">
-  <div class="art"><canvas id="blink" width="250" height="170" aria-hidden="true"></canvas></div>
+  <div class="art" role="img" aria-label="Герой Tokyo Ghoul с красным глазом"><canvas id="blink" width="250" height="170" aria-hidden="true"></canvas></div>
   <canvas id="wind" aria-hidden="true"></canvas>
   <div class="wrap">
    <div class="eyebrow">東京喰種 <i></i> 1000 − 7</div>
@@ -65,7 +76,7 @@
    </div>
   </div>
   <div class="base wrap row">
-   <a href="#about"><img src="assets/kaneki-faceit.jpg" width="40" height="40" alt=""> @cele._.styal</a>
+   <a href="#about"><img src="assets/kaneki-faceit.webp" width="40" height="40" alt=""> @cele._.styal</a>
    <a href="#about">Листай вниз <b>↓</b></a>
   </div>
  </section>
@@ -89,8 +100,9 @@
      <h2>Mirage</h2>
      <div class="score" id="score"></div>
      <div id="rounds" aria-hidden="true"></div>
-     <small>Симуляция матча</small>
-     <button class="inline" id="reroll">Другой матч ↻</button>
+     <small>Симуляция матча · <span id="round"></span></small>
+     <div class="match-actions"><button class="inline" id="pauseMatch">Пауза</button>
+     <button class="inline" id="reroll">Другой матч ↻</button></div>
     </div>
     <div class="stats">
      <div class="gun"><strong>FACEIT 8</strong> AK-47</div>
@@ -100,6 +112,7 @@
    </div>
    <div class="reaction row"><div>Проверим реакцию?<br><small id="best">Жми, когда появится «Огонь»</small></div>
     <button class="btn" id="test" aria-live="polite">Начать тест</button></div>
+   <details id="records"><summary>Мои лучшие попытки</summary><ol></ol></details>
   </div>
  </section>
  <section id="love">
@@ -113,18 +126,18 @@
    <div>
     <small>03 / Вместе с 20.10.2026</small>
     <h2>Ангел<span>♡</span></h2>
-    <div class="row" id="timer" role="timer"></div>
+    <div class="row" id="timer" role="timer" aria-label="Время вместе с Ангелом"></div>
     <p>Выйду ради тебя даже при 14:14.<br>Ладно, дай доиграть раунд.</p>
     <button class="inline" id="letter">Если ты Ангел, нажми сюда ♡</button>
    </div>
   </div>
-  <dialog><button aria-label="Закрыть">×</button><small>20.10.2026</small><h3>Ангел,</h3><p>Мне нравится, что даже после самой удачной катки лучший момент вечера — услышать твой голос.</p>Люблю тебя ♡</dialog>
+  <dialog aria-label="Письмо для Ангела"><button aria-label="Закрыть">×</button><small>20.10.2026</small><h3>Ангел,</h3><p>Мне нравится, что даже после самой удачной катки лучший момент вечера — услышать твой голос.</p>Люблю тебя ♡</dialog>
  </section>
  <section id="memes" class="wrap">
-  <small>04 / После катки</small>
+  <h2 class="caption">04 / После катки</h2>
   <div class="jokes">
-   <div class="cool"><button id="can" aria-label="Раскрутить банку"><img src="assets/cooler-dark.png" alt="Кулер Adrenaline Rush" loading="lazy"><canvas width="313" height="740" aria-hidden="true"></canvas></button><div><h3>Моё рабочее место</h3><p id="dose">Два литра уверенности. Ноль попаданий.</p><button class="inline" id="drink">Налить ещё +</button></div></div>
-   <div class="exc"><small>Почему я умер?</small><h3 id="reason" aria-live="polite">Звук сзади был спереди.</h3><button class="inline" id="roll">Другая отмазка ↻</button></div>
+   <div class="cool"><button id="can" aria-label="Раскрутить банку"><img width="313" height="740" src="assets/cooler-dark.png" alt="Кулер Adrenaline Rush" loading="lazy"><canvas width="313" height="740" aria-hidden="true"></canvas></button><div><h3>Моё рабочее место</h3><p id="dose">Два литра уверенности. Ноль попаданий.</p><button class="inline" id="drink">Налить ещё +</button></div></div>
+   <div class="exc"><small>Почему я умер?</small><h3 id="reason" aria-live="polite">Звук сзади был спереди.</h3><button class="inline" id="roll">Другая отмазка ↻</button><a id="share" target="_blank" rel="noopener noreferrer">В Telegram ↗</a></div>
    <div class="calc"><h3 id="task">1000 − 7</h3><div id="answers"></div><small id="streak" aria-live="polite">Сколько будет?</small></div>
   </div>
  </section>
@@ -141,6 +154,6 @@
   </div>
  </section>
 </main>
-<footer class="wrap row"><span>© CELESTYAL 2026</span><button id="motion" aria-pressed="true">Анимации</button><a href="#top">Наверх ↑</a></footer>
+<footer class="wrap row"><span>© CELESTYAL 2026</span><button id="theme" aria-pressed="false">Светлая тема</button><button id="motion" aria-pressed="true">Анимации</button><a href="#top">Наверх ↑</a></footer>
 <div role="status" id="toast"></div>
 </body></html>

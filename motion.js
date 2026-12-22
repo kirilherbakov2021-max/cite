@@ -118,6 +118,7 @@ document.addEventListener('visibilitychange',schedule);
 function motion() {
   const enabled = !reduced.matches && storage.get('motion') !== 'off';
   document.body.classList.toggle('still',!enabled);
+  $('#motion').disabled=reduced.matches;
   $('#motion').textContent = enabled ? 'Анимации · вкл' : 'Анимации · выкл';
   $('#motion').setAttribute('aria-pressed',String(enabled));
   spectrum();

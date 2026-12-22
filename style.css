@@ -31,7 +31,7 @@ canvas{width:42px;height:20px}
 input{cursor:pointer;accent-color:var(--accent);vertical-align:middle}
 #seek{width:100%;margin:16px 0}
 .hero{min-height:max(630px,100svh);position:relative;display:flex;isolation:isolate;padding:100px 0}
-.art{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#060607 0%,transparent 29%),linear-gradient(90deg,#060607 0%,transparent 72%),url(assets/hero.jpg) right center/cover no-repeat}
+.art{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#060607 0%,transparent 29%),linear-gradient(90deg,#060607 0%,transparent 72%),url(assets/hero.webp) right center/cover no-repeat}
 .zxc .art{filter:hue-rotate(-80deg)}
 .eyebrow,small,footer,.base,.inline{font:13px/1.5 monospace;letter-spacing:.09em;text-transform:uppercase}
 .eyebrow{color:var(--accent);font-weight:bold;font-size:16px}
@@ -56,10 +56,10 @@ h2{font-size:clamp(40px,6.1vw,88px);line-height:1.15;letter-spacing:-.065em;marg
 #cs{background:#101012}
 .match{display:grid;grid-template-columns:1fr 1fr;margin:24px 0;gap:2px}
 .map,.stats,.jokes>div{background:#080809;padding:clamp(22px,3vw,48px)}
-.map{background:linear-gradient(90deg,#070709ed,#08080955),url(assets/mirage-map.jpg) center/cover}
+.map{background:linear-gradient(90deg,#070709ed,#08080955),url(assets/mirage-map.webp) center/cover}
 .map h2{font-size:36px;text-transform:uppercase;margin:0}
 .score{font-size:clamp(82px,8vw,130px);margin:18px 0}
-.gun{display:grid;align-content:center;padding-left:22px;height:130px;background:linear-gradient(90deg,#080809,transparent),url(assets/ak-setup.jpg) center 54%/cover}
+.gun{display:grid;align-content:center;padding-left:22px;height:130px;background:linear-gradient(90deg,#080809,transparent),url(assets/ak-setup.webp) center 54%/cover}
 .gun strong{font-size:26px}
 #stats{margin:22px 0;font:26px Anton}
 #feed{font:14px/1.8 monospace;color:#c5c4c9}
@@ -104,7 +104,7 @@ footer{padding:28px 0;color:var(--muted)}
  nav a{padding:14px;border-top:1px solid var(--line)}
  .hero{align-items:flex-end;padding:0 0 114px;min-height:max(680px,100svh)}
  .hero>.wrap:not(.base){margin:0 auto}
- .art{background:linear-gradient(0deg,#060607 27%,transparent 68%),url(assets/hero.jpg) right top/auto 74% no-repeat}
+ .art{background:linear-gradient(0deg,#060607 27%,transparent 68%),url(assets/hero.webp) right top/auto 74% no-repeat}
  .eyebrow{font-size:13px;text-shadow:0 1px 5px black}
  h1{font-size:20.8vw;margin:.22em 0}
  .hero p{font-size:16px;max-width:360px}
