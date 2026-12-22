@@ -33,15 +33,20 @@ body:not(.still) #emblem:hover .orbit{transform:scale(1.055)}
 @media(max-width:760px){#emblem .orbit{max-width:360px}#test.btn{width:100%;max-width:340px}}
 #blade{position:absolute;inset:0 0 0 auto;width:55%;height:100%;margin:0;border:0;padding:0;box-shadow:none;background:transparent;color:#fff}
 .blade-view,.blade-view img,.blade-view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}
-.blade-view{background:#1b1b1b;mask-image:linear-gradient(90deg,transparent,#000 22%)}
+.blade-view{display:grid;place-items:center;container-type:size}
+.blade-poster{position:relative;width:min(124cqw,177.7778cqh);aspect-ratio:16/9;justify-self:center;filter:drop-shadow(0 6px 6px #000b) drop-shadow(0 0 12px #fa223733)}
+.blade-poster img{clip-path:url(#knife-outline)}
+#cs .gun{background-image:linear-gradient(90deg,#080809 5%,#08080966 35%,#080809df 80%),url(assets/ak-setup.webp)}
+#blade{overflow:hidden}
+#blade:modal .blade-poster{width:min(100cqw,177.7778cqh)}
 .blade-view iframe{opacity:0;pointer-events:none;transition:opacity .42s}
 #blade.ready iframe{opacity:1}
 #blade.ready img{visibility:hidden}
 #inspect{position:absolute;inset:0;display:flex;align-items:end;justify-content:center;float:none;margin:0;width:100%;height:100%;padding-bottom:9px;font:500 10px Unbounded;text-shadow:0 2px 6px black;background:linear-gradient(transparent 72%,#08080af5)}
 #inspect:hover{color:#ff8492;box-shadow:inset 0 -2px var(--accent)}
 .blade-bar{display:none}
-#blade:modal{position:fixed;inset:0;margin:auto;width:min(92vw,920px);height:min(78dvh,650px);background:#1b1b1b;border:1px solid #fff3}
-#blade:modal .blade-view{mask-image:none;top:88px;height:calc(100% - 88px)}
+#blade:modal{position:fixed;inset:0;margin:auto;width:min(92vw,920px);height:min(78dvh,650px);background:radial-gradient(ellipse at 50% 57%,#250d13,#080809 67%);border:1px solid #fff3}
+#blade:modal .blade-view{top:88px;height:calc(100% - 88px)}
 #blade:modal.ready iframe{pointer-events:auto}
 #blade:modal #inspect{display:none}
 #blade:modal .blade-bar{display:block;position:relative;padding:15px 18px;font-size:12px;background:#0d0d10}

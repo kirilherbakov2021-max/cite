@@ -21,12 +21,12 @@
 <link rel="icon" href="assets/kaneki-faceit.webp">
 <link rel="preload" href="assets/hero.webp" as="image" fetchpriority="high">
 <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="page.css?v=7">
-<script defer src="site.js?v=7"></script>
-<script defer src="motion.js?v=7"></script>
-<script defer src="scenes.js?v=7"></script>
+<link rel="stylesheet" href="page.css?v=8">
+<script defer src="site.js?v=8"></script>
+<script defer src="motion.js?v=8"></script>
+<script defer src="scenes.js?v=8"></script>
 <script type="module">
-  const start = () => import('./assets/3d/effects.js?v=7');
+  const start = () => import('./assets/3d/effects.js?v=8');
   if ('requestIdleCallback' in window) requestIdleCallback(start, {timeout: 1000});
   else setTimeout(start, 0);
 </script>
@@ -122,7 +122,14 @@
      <div class="gun"><strong>FACEIT <span data-count="8">8</span></strong> AK-47
       <dialog id="blade" open aria-label="Karambit Autotronic">
        <div class="blade-view">
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+         <defs><clipPath id="knife-outline" clipPathUnits="objectBoundingBox">
+          <path transform="scale(.0015625 .00277777778)" clip-rule="evenodd" d="M178 302 Q144 215 210 148 L235 124 235 119 Q240 112 248 113 Q274 115 295 94 L298 88 Q326 74 376 70 L381 71 387 69 393 70 398 68 404 70 410 68 418 70 424 76 Q437 90 453 97 L446 105 Q440 141 410 132 L396 122 Q380 110 364 124 Q340 114 326 134 Q298 123 289 146 L291 168 277 172 271 171 Q177 206 178 302 Z M400 106 C399 82 428 74 435 99 C443 128 407 144 400 112 Z"/>
+         </clipPath></defs>
+        </svg>
+        <div class="blade-poster">
         <img loading="lazy" alt="Karambit Autotronic" src="https://media.sketchfab.com/models/43e317035ca84ba89a598a6be6698eac/thumbnails/1f3271efc34749839f59739fc393dd39/640x360.jpeg">
+        </div>
         <iframe title="Karambit Autotronic · CS2Items.pro" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>
        </div>
        <button id="inspect" aria-label="Осмотреть Karambit Autotronic в 3D">Осмотреть ↗</button>

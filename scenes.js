@@ -145,7 +145,13 @@ coolerObserver.observe($('#can'));
 
 // Original pixel characters drawn joint by joint, on a 168 × 142 grid.
 function couple() {
-  const button=$('#kiss'), c=$('#kiss canvas'), g=c.getContext('2d');
+  const button=$('#kiss'), c=$('#kiss canvas'), stage=c.getContext('2d');
+  // Rasterize each face upright. Rotate the finished sprite with nearest-neighbour sampling.
+  const sprite=document.createElement('canvas');
+  sprite.width=sprite.height=64;
+  const layer=sprite.getContext('2d');
+  stage.imageSmoothingEnabled=false;
+  let g=stage;
   const ink='#170f20', skin='#ffd8c1', shadow='#e59f91', white='#fdf7ff';
   const jacket='#302839', lilac='#aea7c7', red='#ff527d';
   function rect(x,y,w,h,color) {
@@ -283,17 +289,20 @@ function couple() {
     }
     body(108,70-breathe-jump*2,false,0,shy);
     body(base+3*reach,74-6*reach-lift,true,reach,0,step);
-    function tilt(cx,cy,angle){
-      g.save();g.translate(cx,cy+18);g.rotate(angle);g.translate(-cx,-cy-18);
+    function head(cx,cy,angle,girl,...expression){
+      layer.clearRect(0,0,64,64);
+      g=layer;
+      face(32,32,girl,...expression);
+      if(girl)heart(11,22,1);
+      g=stage;
+      stage.save();
+      stage.translate(Math.round(cx),Math.round(cy)+18);
+      stage.rotate(angle);
+      stage.drawImage(sprite,-32,-50);
+      stage.restore();
     }
-    tilt(bx,by,.09*jump-.13*shy);
-    face(bx,by,false,false,blush,(t>.64&&t<.8)||shy>.93,surprise);
-    g.restore();
-    tilt(x,y,.115*reach-.09*Math.sin(step*Math.PI));
-    face(x,y,true,contact>.2,0,reach>.49||(t>4.5&&t<6.2),false);
-    // Small cherry barrette on the near temple.
-    heart(x-21,y-10,1);
-    g.restore();
+    head(bx,by,.09*jump-.13*shy,false,false,blush,(t>.64&&t<.8)||shy>.93,surprise);
+    head(x,y,.115*reach-.09*Math.sin(step*Math.PI),true,contact>.2,0,reach>.49||(t>4.5&&t<6.2),false);
     if(shy>.01)arm(120,74,126,87-7*shy,124-4*shy,99-36*shy);
     for(let i=0;i<3;i++){
       const age=t-2.23-i*.37;
@@ -354,7 +363,7 @@ function karambit(){
       if(token!==generation)return;
       const viewer=new window.Sketchfab(frame);
       viewer.init('43e317035ca84ba89a598a6be6698eac',{
-        autostart:1,autospin:spinning?.65:0,ui_infos:0,ui_controls:0,ui_hint:0,ui_stop:0,
+        transparent:1,autostart:1,autospin:spinning?.65:0,ui_infos:0,ui_controls:0,ui_hint:0,ui_stop:0,
         success(client){
           if(token!==generation)return;
           api=client;
