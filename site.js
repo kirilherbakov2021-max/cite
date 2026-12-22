@@ -162,6 +162,9 @@ function nextRound() {
   const event=kills ? 'Celestyal [AK-47] '+enemy+(kills>1?' ×'+kills:'') :
     death ? enemy+' [AWP] Celestyal' : 'Celestyal [FLASH] выход на B';
   const site=rand(2)?'A':'B';
+  const terrain=$('#terrain');
+  Object.assign(terrain.dataset,{site,event:attack===won?'blast':'defuse',at:performance.now()});
+  terrain.dispatchEvent(new Event('round'));
   const finish=attack===won?'Бомба взорвалась на '+site:'Бомба обезврежена на '+site;
   const outcome=ended() ? game.win===game.loss?'Ничья':won?'Победа':'Поражение' : won?'Раунд взят':'Раунд проигран';
   $('#score').textContent=game.win+' : '+game.loss;

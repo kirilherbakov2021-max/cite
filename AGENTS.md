@@ -8,7 +8,7 @@
 
 - **Владелец / ник:** `Celestyal` (`@cele._.styal`)
 - **Назначение:** личный bio-сайт для ссылки в профиле Telegram.
-- **Стек:** статические index.html, style.css и site.js без сборщиков и фреймворков, локальные шрифты Unbounded и Anton.
+- **Стек:** статическая страница и дополнительный модуль React Three Fiber в studio (npm ci, npm run build), локальные шрифты Unbounded и Anton.
 - **Живые адреса:**
   - Netlify: `https://celestyal.netlify.app`
   - GitHub Pages: `https://kirilherbakov2021-max.github.io/cite/`

@@ -79,8 +79,9 @@ function draw(canvas) {
   }
 }
 function resizeSky() {
-  const scale = Math.min(2,devicePixelRatio);
+  const scale = Math.min(innerWidth<800?.65:1.5,devicePixelRatio);
   for (const c of [wind,stars]) {
+    if(!visible.has(c))continue;
     c.width = c.clientWidth*scale;
     c.height = c.clientHeight*scale;
     c.getContext('2d').scale(scale,scale);
@@ -90,7 +91,7 @@ function resizeSky() {
 const sizeObserver = new ResizeObserver(resizeSky);
 [wind,stars].forEach(c => sizeObserver.observe(c));
 function paint(now) {
-  if (now-last >= 30) {
+  if (now-last >= (innerWidth<800?52:32)) {
     elapsed += Math.min(80,now-last)/1000;
     last = now;
     drift += (aim-drift)*.07;
@@ -107,7 +108,7 @@ function schedule() {
 $('.hero').addEventListener('pointermove', e => aim=6*(e.clientX/innerWidth-.5));
 const viewport = new IntersectionObserver(entries => {
   for (const entry of entries) {
-    if (entry.isIntersecting) visible.add(entry.target);
+    if (entry.isIntersecting) {visible.add(entry.target);resizeSky();}
     else visible.delete(entry.target);
   }
   schedule();
@@ -132,19 +133,11 @@ $('#motion').onclick = () => {
 reduced.addEventListener('change',motion);
 motion();
 
-const arrivals = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    entry.target.classList.add('arrived');
-    arrivals.unobserve(entry.target);
-  }
-},{rootMargin:'0px 0px 64px'});
-document.querySelectorAll('.bio,.map,.stats,#love .split,.jokes>div,.links a').forEach(el => arrivals.observe(el));
 function pulse(el) {
   if (!document.body.classList.contains('still')) {
     el.animate([{opacity:.25,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
   }
 }
-for(const [id,target] of [['reroll','score'],['drink','dose'],['roll','reason'],['answers','task']]) {
+for(const [id,target] of [['drink','dose'],['roll','reason'],['answers','task']]) {
   $('#'+id).addEventListener('click',()=>pulse($('#'+target)));
 }

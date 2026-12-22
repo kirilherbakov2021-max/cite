@@ -128,7 +128,14 @@ function cylinder() {
   button.onclick=turn;
   $('#drink').addEventListener('click',turn);
 }
-Promise.all([$('#can img').decode(),document.fonts.load('86px Anton')]).then(cylinder).catch(()=>{});
+const coolerObserver=new IntersectionObserver(([entry])=>{
+  if(!entry.isIntersecting)return;
+  coolerObserver.disconnect();
+  const img=$('#can img');
+  img.src=img.dataset.src;
+  Promise.all([img.decode(),document.fonts.load('86px Anton')]).then(cylinder).catch(()=>{});
+},{rootMargin:'500px'});
+coolerObserver.observe($('#can'));
 eyelid();
 
 // Original pixel characters drawn joint by joint, on a 168 × 142 grid.
@@ -280,4 +287,9 @@ function couple() {
   const replay=scene(button,draw,16,2.8);
   button.onclick=()=>replay(.8);
 }
-couple();
+const coupleObserver=new IntersectionObserver(([entry])=>{
+  if(!entry.isIntersecting)return;
+  coupleObserver.disconnect();
+  couple();
+},{rootMargin:'500px'});
+coupleObserver.observe($('#kiss'));
